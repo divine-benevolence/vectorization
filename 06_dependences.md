@@ -299,7 +299,7 @@ When the code relies on NaN/Inf semantics (it assumes they never occur, so <code
 | Auto-Vectorization in LLVM | LLVM Project | llvm.org/docs/Vectorizers.html | Runtime alias checks, reduction handling, remarks |
 | GCC Optimize Options (`-fassociative-math`, `-fmath-errno`, `-ftrapping-math`) | GNU | gcc.gnu.org/onlinedocs | Flags that grant reordering permission |
 | NumPy universal functions: overlap handling | NumPy | numpy.org/doc | Copy-as-if semantics for overlapping operands |
-| This book's code and measurements | `code/vzlab/deps.py`, `reduce.py`; `results.json` | [repo](https://github.com/karam-nus/vectorization) | Legality rule tests; `reduction_orders`; clang remarks in `remarks.txt` |
+| This book's code and measurements | `code/vzlab/deps.py`, `reduce.py`; `results.json` | [repo](https://github.com/divine-benevolence/vectorization) | Legality rule tests; `reduction_orders`; clang remarks in `remarks.txt` |
 
 ---
 

@@ -276,7 +276,7 @@ Yes: <code>index_add_</code> accumulates every entry (using atomics on GPU, so f
 | NumPy documentation: `numpy.vectorize`, broadcasting, `einsum` | NumPy | numpy.org/doc | "essentially a for loop"; broadcasting rules; einsum optimisation |
 | opt_einsum — A Python package for optimizing contraction order for einsum-like expressions | Smith & Gray, JOSS 2018 | doi:10.21105/joss.00753 | Contraction-path optimisation |
 | PyTorch documentation: `Tensor.expand`, `index_add_`, `torch.gather` | PyTorch | pytorch.org/docs | Stride-0 views, accumulation semantics |
-| This book's measurements | `tools/measurements/results.json` | [repo](https://github.com/karam-nus/vectorization/tree/main/tools/measurements) | `numpy_call_overhead`, `np_vectorize`, `numpy_idioms`, `pdist_python` |
+| This book's measurements | `tools/measurements/results.json` | [repo](https://github.com/divine-benevolence/vectorization/tree/main/tools/measurements) | `numpy_call_overhead`, `np_vectorize`, `numpy_idioms`, `pdist_python` |
 
 ---
 

@@ -256,7 +256,7 @@ Axis 1 (size 64), the one with stride 1. Running lanes along axis 2 would read w
 | uiCA: Accurate Throughput Prediction of Basic Blocks on Recent Intel Microarchitectures | Abel & Reineke, ICS 2022 | uica.uops.info | Pipeline modelling as an alternative to llvm-mca |
 | Polly — Polyhedral optimizations for LLVM | Grosser et al., 2012 | polly.llvm.org | Iteration spaces and dependences as a compiler representation |
 | NVIDIA Nsight Compute — Kernel Profiling Guide | NVIDIA | docs.nvidia.com/nsight-compute | Sectors per request, warp state statistics |
-| This book's measurements | `tools/measurements/` | [repo](https://github.com/karam-nus/vectorization/tree/main/tools/measurements) | `mca/dot1.txt`, `mca/dot4.txt`, `dot_accumulators_L1`, roofline figure |
+| This book's measurements | `tools/measurements/` | [repo](https://github.com/divine-benevolence/vectorization/tree/main/tools/measurements) | `mca/dot1.txt`, `mca/dot4.txt`, `dot_accumulators_L1`, roofline figure |
 
 ---
 

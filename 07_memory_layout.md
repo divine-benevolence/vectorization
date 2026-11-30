@@ -249,7 +249,7 @@ Array of structs of arrays: records grouped in blocks of V, each block storing e
 | NVIDIA Deep Learning Performance — Convolutional Layers User's Guide | NVIDIA | docs.nvidia.com/deeplearning/performance | NHWC for tensor-core convolutions |
 | oneDNN Developer Guide — Understanding Memory Formats | Intel | oneapi-src.github.io/oneDNN | Blocked layouts such as nChw16c |
 | PyTorch channels_last memory format tutorial | PyTorch | pytorch.org/tutorials | Layout change by strides only |
-| This book's measurements | `tools/measurements/results.json` | [repo](https://github.com/karam-nus/vectorization/tree/main/tools/measurements) | `saxpy_memory_levels`, `stride_sweep`, `width_ladder_L1` (AoS/SoA), `matmul_loop_order` |
+| This book's measurements | `tools/measurements/results.json` | [repo](https://github.com/divine-benevolence/vectorization/tree/main/tools/measurements) | `saxpy_memory_levels`, `stride_sweep`, `width_ladder_L1` (AoS/SoA), `matmul_loop_order` |
 
 ---
 

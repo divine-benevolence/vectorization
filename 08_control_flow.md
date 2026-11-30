@@ -267,7 +267,7 @@ The overlapping-last-vector strategy: it re-processes some elements, and an accu
 | The ARM Scalable Vector Extension | Stephens et al., IEEE Micro 2017 | doi:10.1109/MM.2017.35 | Governing predicates, `whilelt`, first-faulting loads |
 | Megakernels Considered Harmful: Wavefront Path Tracing on GPUs | Laine, Karras & Aila, HPG 2013 | doi:10.1145/2492045.2492060 | Sorting work by branch to reduce divergence |
 | GCC Optimize Options (`-ftrapping-math`) | GNU | gcc.gnu.org/onlinedocs | Why speculation of FP operations is restricted |
-| This book's measurements | `tools/measurements/results.json`, `remarks.txt` | [repo](https://github.com/karam-nus/vectorization/tree/main/tools/measurements) | leaky ReLU across targets; gcc "control flow in loop" remark |
+| This book's measurements | `tools/measurements/results.json`, `remarks.txt` | [repo](https://github.com/divine-benevolence/vectorization/tree/main/tools/measurements) | leaky ReLU across targets; gcc "control flow in loop" remark |
 
 ---
 

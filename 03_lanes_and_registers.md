@@ -253,7 +253,7 @@ It is a 16-entry byte lookup table applied in every 128-bit chunk, indexed by th
 | uops.info: Characterizing Latency, Throughput, and Port Usage of Instructions on Intel Microarchitectures | Abel & Reineke, ASPLOS 2019 | uops.info | FMA latency/throughput, shuffle port pressure |
 | Arm Architecture Reference Manual (A-profile), SVE/SVE2 | Arm, 2024 | developer.arm.com | Predicates, first-faulting loads, VLA registers |
 | RISC-V V Vector Extension 1.0 | RISC-V International, 2021 | github.com/riscv/riscv-v-spec | `vsetvl`, LMUL, mask register |
-| This book's measurements | `tools/measurements/results.json` | [repo](https://github.com/karam-nus/vectorization/tree/main/tools/measurements) | leaky ReLU 15.6× with AVX-512 masking |
+| This book's measurements | `tools/measurements/results.json` | [repo](https://github.com/divine-benevolence/vectorization/tree/main/tools/measurements) | leaky ReLU 15.6× with AVX-512 masking |
 
 ---
 

@@ -10,7 +10,7 @@ title: "Interactive Labs"
 
 Ten small browser labs, one per idea that is easier to feel than to read. They run entirely in your
 browser (`assets/js/vz.js`, no dependencies), and each mirrors a tested function in
-[`code/vzlab`](https://github.com/karam-nus/vectorization/tree/main/code/vzlab), so the numbers on this page
+[`code/vzlab`](https://github.com/divine-benevolence/vectorization/tree/main/code/vzlab), so the numbers on this page
 and in the tests agree. On the raw GitHub view the labs do not run; open the published site instead.
 
 ---

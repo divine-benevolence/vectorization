@@ -223,7 +223,7 @@ Weight-stationary keeps weights in the array, but at batch 1 each weight is used
 | Intel 64 and IA-32 SDM, Vol. 1 ch. 20 (Intel AMX); Linux kernel AMX documentation | Intel; kernel.org | intel.com/sdm; docs.kernel.org/arch/x86/xstate.html | Tile registers, TDPBF16PS semantics, arch_prctl permission |
 | Hello SME! Generating Fast Matrix Multiplication Kernels Using the Scalable Matrix Extension | Remke & Breuer, 2024 | arXiv:2409.18779 | SME on Apple M4: SVL 512, ZA tiles, FMOPA |
 | NVIDIA H100 whitepaper; PTX ISA | NVIDIA | nvidia.com; docs.nvidia.com | wgmma shapes |
-| This book's measurements | `code/bench/amx_peak.c`, `results.json` (`amx_peak`, `peak_fma`) | [repo](https://github.com/karam-nus/vectorization) | AMX vs AVX-512 on one core |
+| This book's measurements | `code/bench/amx_peak.c`, `results.json` (`amx_peak`, `peak_fma`) | [repo](https://github.com/divine-benevolence/vectorization) | AMX vs AVX-512 on one core |
 
 ---
 
