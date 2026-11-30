@@ -222,7 +222,7 @@ Tracing fails (a concrete boolean is needed from a traced value). Use <code>jnp.
 | torch.func (functorch) documentation: vmap, UX limitations | PyTorch | pytorch.org/docs/stable/func.html | Batching rules, fallback, randomness |
 | PyTorch 2: Faster Machine Learning Through Dynamic Python Bytecode Transformation and Graph Compilation | Ansel et al., ASPLOS 2024 | doi:10.1145/3620665.3640366 | TorchInductor: fusion, Triton and C++/`Vectorized` codegen |
 | Deep Learning with Differential Privacy | Abadi et al., CCS 2016 | arXiv:1607.00133 | Per-example gradients as a use case |
-| This book's measurement | `tools/measurements/vmap_jaxpr.py`, `vmap_jaxpr.txt` | [repo](https://github.com/karam-nus/vectorization/tree/main/tools/measurements) | Jaxprs before/after vmap; loop vs vmap timing |
+| This book's measurement | `tools/measurements/vmap_jaxpr.py`, `vmap_jaxpr.txt` | [repo](https://github.com/divine-benevolence/vectorization/tree/main/tools/measurements) | Jaxprs before/after vmap; loop vs vmap timing |
 
 ---
 

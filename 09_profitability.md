@@ -255,7 +255,7 @@ The scalar baseline may itself be far from the scalar peak (branch misprediction
 | Reevaluating Amdahl's Law | Gustafson, CACM 1988 | doi:10.1145/42411.42415 | Scaled speedup, for context |
 | Intel 5th Gen Xeon "Emerald Rapids" AVX-512 Performance | Phoronix, 2023 | phoronix.com | Peak frequency with and without AVX-512 |
 | Gathering Intel on Intel AVX-512 Transitions | Downs (travisdowns.github.io), 2020 | travisdowns.github.io | Frequency licences on Skylake-era parts |
-| This book's measurements | `tools/measurements/results.json` | [repo](https://github.com/karam-nus/vectorization/tree/main/tools/measurements) | `peak_fma`, `saxpy_memory_levels`, `dot_accumulators_L1`, `width_ladder_L1` |
+| This book's measurements | `tools/measurements/results.json` | [repo](https://github.com/divine-benevolence/vectorization/tree/main/tools/measurements) | `peak_fma`, `saxpy_memory_levels`, `dot_accumulators_L1`, `width_ladder_L1` |
 
 ---
 

@@ -263,7 +263,7 @@ Vectorization depends on fragile facts: a new pointer argument, a function call,
 | OpenMP 5.2 specification — SIMD directives | OpenMP ARB, 2021 | openmp.org | `omp simd`, `reduction`, `declare simd` |
 | Halide: A Language and Compiler for Optimizing Parallelism, Locality, and Recomputation | Ragan-Kelley et al., PLDI 2013 | doi:10.1145/2491956.2462176 | Algorithm/schedule separation |
 | MLIR `vector` dialect documentation | LLVM / MLIR | mlir.llvm.org/docs/Dialects/Vector | Target-independent vector IR |
-| This book's measurements | `tools/measurements/remarks.txt`, `results.json` | [repo](https://github.com/karam-nus/vectorization/tree/main/tools/measurements) | Remarks, heatmap, dot assembly |
+| This book's measurements | `tools/measurements/remarks.txt`, `results.json` | [repo](https://github.com/divine-benevolence/vectorization/tree/main/tools/measurements) | Remarks, heatmap, dot assembly |
 
 ---
 

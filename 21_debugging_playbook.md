@@ -184,7 +184,7 @@ The CPU features visible inside the VM (and which SIMD path NumPy/PyTorch/oneDNN
 | NVIDIA Nsight Compute Kernel Profiling Guide | NVIDIA | docs.nvidia.com/nsight-compute | Memory workload and warp-state analysis |
 | Accuracy and Stability of Numerical Algorithms, ch. 4 | Higham, SIAM 2002 | — | Summation error bounds for tolerances |
 | PyTorch reproducibility notes (`torch.use_deterministic_algorithms`) | PyTorch | pytorch.org/docs | Non-determinism from atomics and algorithm choice |
-| This book's tools | `tools/measurements/count_vector_ops.sh`, `remarks.txt`, `mca/` | [repo](https://github.com/karam-nus/vectorization/tree/main/tools/measurements) | Real diagnostic output |
+| This book's tools | `tools/measurements/count_vector_ops.sh`, `remarks.txt`, `mca/` | [repo](https://github.com/divine-benevolence/vectorization/tree/main/tools/measurements) | Real diagnostic output |
 
 ---
 

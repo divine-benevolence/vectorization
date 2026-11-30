@@ -179,7 +179,7 @@ contiguous, which is the friendly case from Chapter 7.
 $a \cdot w = -6 + 5 = -1$. Shift $a$ by 128: $(125, 133)$, unsigned. $(125, 133) \cdot (2, 1) = 250 + 133 = 383$.
 Subtract $128 \cdot (2 + 1) = 384$: $383 - 384 = -1$. ✓
 
-The [quantization book](https://karam-nus.github.io/quantization) in this knowledge base covers formats
+The [quantization book](https://divine-benevolence.github.io/quantization) in this knowledge base covers formats
 and accuracy; this chapter's point is that every quantized kernel is first a vectorization problem of
 unpacking, widening and dot-product-accumulating.
 
@@ -254,7 +254,7 @@ At batch 1 it is a GEMV, memory-bound on weight bytes, so 4-bit weights cut time
 | Updating Formulae and a Pairwise Algorithm for Computing Sample Variances | Chan, Golub & LeVeque, 1979 | Stanford CS tech report | Parallel Welford merge |
 | Efficient Memory Management for Large Language Model Serving with PagedAttention | Kwon et al., SOSP 2023 | arXiv:2309.06180 | Block-table KV cache (gather of pages) |
 | A* Sampling | Maddison, Tarlow & Minka, NeurIPS 2014 | arXiv:1411.0030 | Gumbel-max trick: sampling as an argmax |
-| This book's code and measurements | `code/vzlab/patterns.py`; `results.json` | [repo](https://github.com/karam-nus/vectorization) | Online softmax test; `mm_ikj`, `dot_accumulators_L1`, `amx_peak` |
+| This book's code and measurements | `code/vzlab/patterns.py`; `results.json` | [repo](https://github.com/divine-benevolence/vectorization) | Online softmax test; `mm_ikj`, `dot_accumulators_L1`, `amx_peak` |
 
 ---
 

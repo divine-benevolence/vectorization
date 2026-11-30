@@ -183,7 +183,7 @@ Prefill is already compute-bound (thousands of tokens per weight read). Decode i
 | Accelerating Large Language Model Decoding with Speculative Sampling | Chen et al., 2023 | arXiv:2302.01318 | Speculative sampling |
 | NVIDIA H100 Tensor Core GPU datasheet | NVIDIA, 2023 | nvidia.com | bf16 dense throughput, HBM bandwidth |
 | FlashAttention-2 (variable-length API) | Dao, 2023 | arXiv:2307.08691 | Packed sequences with `cu_seqlens` |
-| This book's measurements | `results.json` (`amx_peak`, `saxpy_memory_levels`) | [repo](https://github.com/karam-nus/vectorization/tree/main/tools/measurements) | CPU ridge point with AMX |
+| This book's measurements | `results.json` (`amx_peak`, `saxpy_memory_levels`) | [repo](https://github.com/divine-benevolence/vectorization/tree/main/tools/measurements) | CPU ridge point with AMX |
 
 ---
 

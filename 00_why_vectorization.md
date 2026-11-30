@@ -55,7 +55,7 @@ interpreter overhead you pay per element. Then it says when *not* to care.
 
 A single core of the Xeon this book measures on (Emerald Rapids, one core pinned, `gcc 13.3`) can
 sustain these floating-point rates when nothing but registers are involved
-([`tools/measurements`](https://github.com/karam-nus/vectorization/blob/main/tools/measurements/README.md),
+([`tools/measurements`](https://github.com/divine-benevolence/vectorization/blob/main/tools/measurements/README.md),
 experiment `peak_fma`):
 
 | Code shape | Lanes per instruction | Measured fp32 peak | Share of the core |
@@ -236,7 +236,7 @@ Model shapes are constrained by lane and tile widths (head dimension, hidden siz
 | Efficient Embedded Computing | Dally et al., IEEE Computer 2008 | doi:10.1109/MC.2008.224 | ~70 pJ instruction-supply overhead versus arithmetic |
 | There's plenty of room at the Top | Leiserson et al., Science 2020 | doi:10.1126/science.aam9744 | Python → optimised C matrix multiply speedup chain |
 | NVIDIA H100 Tensor Core GPU Architecture | NVIDIA, 2022 | nvidia.com whitepaper | Tensor-core vs CUDA-core throughput gap |
-| This book's measurements | `tools/measurements/results.json` | [repo](https://github.com/karam-nus/vectorization/tree/main/tools/measurements) | `peak_fma`, `saxpy_memory_levels`, `pdist_*`, `reduction_orders` |
+| This book's measurements | `tools/measurements/results.json` | [repo](https://github.com/divine-benevolence/vectorization/tree/main/tools/measurements) | `peak_fma`, `saxpy_memory_levels`, `pdist_*`, `reduction_orders` |
 
 ---
 

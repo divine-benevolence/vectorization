@@ -9,7 +9,7 @@ title: "Vector ISA Atlas"
 > *"Fifty years of the same bargain, on one chart."*
 
 The Atlas plots and tabulates every vector instruction set and matrix engine discussed in this book from a
-single data file, [`assets/data/isas.json`](https://github.com/karam-nus/vectorization/blob/main/assets/data/isas.json).
+single data file, [`assets/data/isas.json`](https://github.com/divine-benevolence/vectorization/blob/main/assets/data/isas.json).
 The vertical axis is the number of bits one instruction (or one matrix operation) processes, on a log scale;
 diamonds are vector-length-agnostic designs. Filter by kind, search any field, hover a point for its notes and
 source, and click a column to sort.

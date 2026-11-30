@@ -246,7 +246,7 @@ It still vectorizes (no legality issue), but with 4 lanes instead of 8 or 16: in
 | scikit-learn `pairwise_distances` / `euclidean_distances` documentation | scikit-learn | scikit-learn.org | The dot-product trick and its precision caveat |
 | PyTorch `torch.cdist` documentation (`compute_mode`) | PyTorch | pytorch.org/docs | Matmul vs direct computation |
 | There's plenty of room at the Top | Leiserson et al., Science 2020 | doi:10.1126/science.aam9744 | The original "ladder" methodology for matmul |
-| This book's code and measurements | `code/vzlab/patterns.py`, `code/bench/bench.c`, `results.json`, `remarks.txt` | [repo](https://github.com/karam-nus/vectorization) | Every rung; correctness tests |
+| This book's code and measurements | `code/vzlab/patterns.py`, `code/bench/bench.c`, `results.json`, `remarks.txt` | [repo](https://github.com/divine-benevolence/vectorization) | Every rung; correctness tests |
 
 ---
 

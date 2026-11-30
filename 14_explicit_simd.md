@@ -97,7 +97,7 @@ changes for a GEMM microkernel, where one loaded value feeds many FMAs.</p>
 
 Fixed-width intrinsics hard-code $V$. SVE and RISC-V V do not. The loop asks the hardware how many
 lanes it has (SVE `svcntw()`) or how many it may use this iteration (RISC-V `vsetvl`). Predicates
-handle the tail. Sources in [`code/simd/`](https://github.com/karam-nus/vectorization/tree/main/code/simd),
+handle the tail. Sources in [`code/simd/`](https://github.com/divine-benevolence/vectorization/tree/main/code/simd),
 cross-compiled with clang 18 and disassembled (`code/simd/check.sh`):
 
 ```c
@@ -276,7 +276,7 @@ When the kernel has non-trivial per-element control flow and you want the compil
 | Highway — performance-portable SIMD | Google | github.com/google/highway | Portable and scalable vectors, dynamic dispatch |
 | std::simd — merge data-parallel types from the Parallelism TS 2 (P1928) | Kretz, WG21 2023–2025 | open-std.org | Standard C++ SIMD types |
 | GCC function multi-versioning (`target_clones`) | GNU | gcc.gnu.org/onlinedocs | Runtime dispatch |
-| This book's code and measurements | `code/bench/bench.c`, `code/simd/`, `results.json`, `simd_asm.txt` | [repo](https://github.com/karam-nus/vectorization) | Intrinsics kernels, accumulator sweep, SVE/RVV/NEON listings |
+| This book's code and measurements | `code/bench/bench.c`, `code/simd/`, `results.json`, `simd_asm.txt` | [repo](https://github.com/divine-benevolence/vectorization) | Intrinsics kernels, accumulator sweep, SVE/RVV/NEON listings |
 
 ---
 

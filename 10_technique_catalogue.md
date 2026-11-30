@@ -237,7 +237,7 @@ When the padded elements can change the result: padding a max-reduction with 0 w
 | Online normalizer calculation for softmax | Milakov & Gimelshein, 2018 | arXiv:1805.02867 | The online softmax recurrence |
 | Exploiting Superword Level Parallelism with Multimedia Instruction Sets | Larsen & Amarasinghe, PLDI 2000 | doi:10.1145/349299.349320 | SLP vectorization (basis of Lv vs straight-line packing) |
 | Intel AVX-512 Conflict Detection (`vpconflictd`) | Intel SDM Vol. 2 | intel.com/sdm | Conflict-detecting scatters |
-| This book's code and measurements | `code/vzlab`, `results.json` | [repo](https://github.com/karam-nus/vectorization) | Numbers on the cards; histogram trap test |
+| This book's code and measurements | `code/vzlab`, `results.json` | [repo](https://github.com/divine-benevolence/vectorization) | Numbers on the cards; histogram trap test |
 
 ---
 

@@ -221,7 +221,7 @@ Softmax, normalisation, activations, element-wise residuals, reductions and data
 | Intel AVX10.2 Architecture Specification | Intel, 2024 | intel.com | Versioned feature levels, 512-bit on all cores |
 | Ten Lessons From Three Generations Shaped Google's TPUv4i | Jouppi et al., ISCA 2021 | doi:10.1109/ISCA52012.2021.00010 | Matrix-unit sizing, co-design lessons |
 | OCP Microscaling Formats (MX) Specification v1.0 | Open Compute Project, 2023 | opencompute.org | Block-scaled low-precision formats |
-| This book's measurements | `tools/measurements/results.json` | [repo](https://github.com/karam-nus/vectorization/tree/main/tools/measurements) | `peak_fma`, `saxpy_memory_levels`, `amx_peak` |
+| This book's measurements | `tools/measurements/results.json` | [repo](https://github.com/divine-benevolence/vectorization/tree/main/tools/measurements) | `peak_fma`, `saxpy_memory_levels`, `amx_peak` |
 
 ---
 
