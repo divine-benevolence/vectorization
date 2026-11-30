@@ -174,7 +174,7 @@ A filter. Comparisons produce a mask per vector; AVX-512's <code>vcompressps</co
 | Striped Smith–Waterman speeds database searches six times over other SIMD implementations | Farrar, Bioinformatics 2007 | doi:10.1093/bioinformatics/btl582 | SIMD dynamic programming |
 | QuickScorer: a fast algorithm to rank documents with additive ensembles of regression trees | Lucchese et al., SIGIR 2015 | doi:10.1145/2766462.2767733 | Vectorizing tree ensembles across documents |
 | EnvPool: A Highly Parallel Reinforcement Learning Environment Execution Engine | Weng et al., NeurIPS 2022 | arXiv:2206.10558 | Batched environment stepping |
-| This book's measurements | `tools/measurements/results.json` | [repo](https://github.com/karam-nus/vectorization/tree/main/tools/measurements) | `numpy_idioms` |
+| This book's measurements | `tools/measurements/results.json` | [repo](https://github.com/divine-benevolence/vectorization/tree/main/tools/measurements) | `numpy_idioms` |
 
 ---
 

@@ -163,10 +163,10 @@ python tools/measurements/python_bench.py                      # Python / NumPy 
 python tools/make_figures.py                                   # every chart in assets/images from results.json
 ```
 
-See [code/README.md](https://github.com/karam-nus/vectorization/blob/main/code/README.md) for the module ↔ chapter map
-and [tools/measurements/README.md](https://github.com/karam-nus/vectorization/blob/main/tools/measurements/README.md)
+See [code/README.md](https://github.com/divine-benevolence/vectorization/blob/main/code/README.md) for the module ↔ chapter map
+and [tools/measurements/README.md](https://github.com/divine-benevolence/vectorization/blob/main/tools/measurements/README.md)
 for the machine, the method, and every experiment behind the numbers.
 
 ---
 
-*Part of a knowledge base published at [karam-nus.github.io](https://karam-nus.github.io). Companion repos: [quantization](https://karam-nus.github.io/quantization), [inference](https://karam-nus.github.io/inference), [nvidia](https://karam-nus.github.io/nvidia), [chips](https://karam-nus.github.io/chips), [language-modelling](https://karam-nus.github.io/language-modelling), [object-detection](https://karam-nus.github.io/object-detection), [model-optimization](https://karam-nus.github.io/model-optimization).*
+*Part of a knowledge base published at [divine-benevolence.github.io](https://divine-benevolence.github.io). Companion repos: [quantization](https://divine-benevolence.github.io/quantization), [inference](https://divine-benevolence.github.io/inference), [nvidia](https://divine-benevolence.github.io/nvidia), [chips](https://divine-benevolence.github.io/chips), [language-modelling](https://divine-benevolence.github.io/language-modelling), [object-detection](https://divine-benevolence.github.io/object-detection), [model-optimization](https://divine-benevolence.github.io/model-optimization).*
