@@ -1,10 +1,10 @@
 ---
-title: "Chapter 9 — Is It Worth It? Roofline, Amdahl & Real Ceilings"
+title: "Is it worth it?"
+tease: "three ceilings above every program"
+dek: "A wider boat helps only if the rowing was what held you up. Three simple sums tell you before you begin."
+ten: "You are filling a swimming pool with a garden hose. A friend brings a second bucket. It does not help, because the hose is what is slow. You should always ask first what everybody is waiting for. If it is the hose, get a thicker hose. If it is the carrying, get more friends."
+try: "Make toast for four people with one toaster. Would a second person with a butter knife make it faster? Would a second toaster?"
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Chapter 9 — Is It Worth It? Roofline, Amdahl & Real Ceilings
 
 > *"The register is sixteen lanes wide. The speedup is whatever is left after memory, tails, shuffles and the rest of the program have taken their cut."*
 
@@ -18,7 +18,7 @@ one core, and ends with a five-minute estimate to do before writing any vector c
 
 <div class="receipts">
 <div class="receipt">
-<div class="r-head">SPEEDUP STATEMENT</div>
+<div class="r-head">Speedup statement</div>
 <div class="r-sub">saxpy · fp32 · 64 M elements from DRAM</div>
 <div class="r-rule"></div>
 <div class="r-line"><span>ideal: 16 lanes</span><span>16.0×</span></div>
@@ -31,7 +31,7 @@ one core, and ends with a five-minute estimate to do before writing any vector c
 <div class="r-barcode"></div>
 </div>
 <div class="receipt">
-<div class="r-head">SPEEDUP STATEMENT</div>
+<div class="r-head">Speedup statement</div>
 <div class="r-sub">dot product · fp32 · 4096 elements in L1</div>
 <div class="r-rule"></div>
 <div class="r-line"><span>ideal: 16 lanes</span><span>16.0×</span></div>
@@ -46,8 +46,6 @@ one core, and ends with a five-minute estimate to do before writing any vector c
 </div>
 </div>
 <div class="genre-caption">Two statements from the same core. The first was robbed by memory, the second by a dependence the compiler was not allowed to break. 21.8× exceeds 16× because the scalar baseline was itself latency-bound.</div>
-
----
 
 ## Ceiling 1 — The roofline
 
@@ -68,7 +66,7 @@ memory-bound and its speed is $I \cdot B$, independent of $P_{\text{peak}}$.
 does not change $B$ (the slope). So vectorization can only help a kernel whose intensity is above the
 *scalar* ridge point.
 
-<div class="fig"><img src="./assets/images/roofline_measured.svg" alt="Measured roofline of one Xeon core with four compute roofs and four bandwidth slopes, and kernel points"></div>
+<div class="fig"><div role="img" aria-label="Measured roofline of one Xeon core with four compute roofs and four bandwidth slopes, and kernel points">{% include figs/roofline_measured.svg %}</div></div>
 
 **Numerical check with measured ceilings.** Scalar peak 12.9 GFLOP/s; AVX-512 peak 185.8 GFLOP/s;
 DRAM bandwidth 21 GB/s, L1 bandwidth 314 GB/s (both measured with saxpy, one core):
@@ -112,8 +110,6 @@ GPU whose ridge point is around 300 FLOP/B? What happens to I if you serve 64 re
 weight read is used 64 times? You have just derived why LLM serving is all about batching (Chapter 19).</p>
 </div>
 
----
-
 ## Ceiling 2 — Amdahl
 
 If a fraction $f$ of the runtime is sped up by $s$ and the rest is unchanged, the whole program speeds up by
@@ -133,8 +129,6 @@ Two practical consequences follow:
 1. **Profile first.** The loop you are about to vectorize must be a large $f$, measured, not guessed.
 2. **After vectorizing, the profile changes.** The 30 % you ignored becomes 79 % of the new runtime in the
    example above. The next optimisation is almost never another round on the same loop.
-
----
 
 ## Ceiling 3 — The overheads that eat the middle
 
@@ -160,8 +154,6 @@ AVX-512 versus 3.01 GHz without on an Emerald Rapids Xeon. Our own register-only
 16/8 = 1.80× of AVX-512 over AVX2 (185.8 vs 103.1 GFLOP/s). Measure on your part; do not assume either way.</p>
 </div>
 
----
-
 ## Latency-bound: under the roof for a different reason
 
 The roofline has two lines, but kernels can sit far below both. The strict-IEEE dot product ran at
@@ -176,9 +168,7 @@ $$\text{chains needed} = \text{latency} \times \text{issue rate} = 4 \times 2 = 
 51.6, 4 reached 69.8, 8 reached 65.1. Four were enough here because two loads per FMA saturate the load
 ports first. That is a third ceiling, load throughput, which a finer roofline would draw as its own line.
 
-<div class="fig"><img src="./assets/images/dot_accumulators.svg" alt="Bar chart of dot-product GFLOP/s by implementation: scalar 3.2, strict AVX-512 1.8, fast-math 26.5, 1 accumulator 28.1, 2 accumulators 51.5, 4 accumulators 69.8, 8 accumulators 65.1"></div>
-
----
+<div class="fig"><div role="img" aria-label="Bar chart of dot-product GFLOP/s by implementation: scalar 3.2, strict AVX-512 1.8, fast-math 26.5, 1 accumulator 28.1, 2 accumulators 51.5, 4 accumulators 69.8, 8 accumulators 65.1">{% include figs/dot_accumulators.svg %}</div></div>
 
 ## The five-minute profitability estimate
 
@@ -194,8 +184,6 @@ Before writing a line of vector code:
    divergence if branchy.
 
 If the estimate is under about 1.3×, the effort is usually better spent elsewhere.
-
----
 
 ## Measuring honestly
 
@@ -217,9 +205,7 @@ Speedup claims fail more often from bad measurement than from bad code. What thi
 machine can do, and only the second tells you to stop optimising.</p>
 </div>
 
----
-
-## Key Takeaways
+## Key takeaways
 
 - Vectorization raises the compute roof and never the bandwidth slope; it helps only kernels above the *scalar* ridge point for the memory level their data comes from.
 - On this core the scalar ridge was 0.61 FLOP/B from DRAM and 0.041 from L1: elementwise kernels can gain from vectorization in cache but not from DRAM.
@@ -228,7 +214,7 @@ machine can do, and only the second tells you to stop optimising.</p>
 - A kernel far below both roofs is latency- or issue-bound; independent accumulators (8 = 4-cycle latency × 2 ports) are the fix for reductions.
 - Report speedup together with the absolute rate and the ceiling it is under.
 
-## Check Yourself
+## Check yourself
 
 <details class="check"><summary>A kernel does 1 FLOP per 8 bytes and its data streams from DRAM at 21 GB/s. Scalar peak is 12.9 GFLOP/s. What is the most vectorization can give?</summary>
 I = 0.125 FLOP/B; I·B = 2.6 GFLOP/s, below the scalar peak, so the kernel is memory-bound even as scalar code. S_max ≈ 1×. Any gain comes from memory-level parallelism, not lanes; the real lever is moving fewer bytes.
@@ -250,13 +236,9 @@ The scalar baseline may itself be far from the scalar peak (branch misprediction
 
 | Source | Authors / Org, Year | Link | What this chapter takes from it |
 |--------|--------------------|------|--------------------------------|
-| Roofline: An Insightful Visual Performance Model for Multicore Architectures | Williams, Waterman & Patterson, CACM 2009 | doi:10.1145/1498765.1498785 | The roofline model and ridge point |
-| Validity of the single processor approach to achieving large scale computing capabilities | Amdahl, AFIPS 1967 | doi:10.1145/1465482.1465560 | Amdahl's law |
-| Reevaluating Amdahl's Law | Gustafson, CACM 1988 | doi:10.1145/42411.42415 | Scaled speedup, for context |
-| Intel 5th Gen Xeon "Emerald Rapids" AVX-512 Performance | Phoronix, 2023 | phoronix.com | Peak frequency with and without AVX-512 |
-| Gathering Intel on Intel AVX-512 Transitions | Downs (travisdowns.github.io), 2020 | travisdowns.github.io | Frequency licences on Skylake-era parts |
+| Roofline: An Insightful Visual Performance Model for Multicore Architectures | Williams, Waterman & Patterson, CACM 2009 | [doi:10.1145/1498765.1498785](https://doi.org/10.1145/1498765.1498785) | The roofline model and ridge point |
+| Validity of the single processor approach to achieving large scale computing capabilities | Amdahl, AFIPS 1967 | [doi:10.1145/1465482.1465560](https://doi.org/10.1145/1465482.1465560) | Amdahl's law |
+| Reevaluating Amdahl's Law | Gustafson, CACM 1988 | [doi:10.1145/42411.42415](https://doi.org/10.1145/42411.42415) | Scaled speedup, for context |
+| Intel 5th Gen Xeon "Emerald Rapids" AVX-512 Performance | Phoronix, 2023 | [phoronix.com](https://phoronix.com) | Peak frequency with and without AVX-512 |
+| Gathering Intel on Intel AVX-512 Transitions | Downs (travisdowns.github.io), 2020 | [travisdowns.github.io](https://travisdowns.github.io) | Frequency licences on Skylake-era parts |
 | This book's measurements | `tools/measurements/results.json` | [repo](https://github.com/divine-benevolence/vectorization/tree/main/tools/measurements) | `peak_fma`, `saxpy_memory_levels`, `dot_accumulators_L1`, `width_ladder_L1` |
-
----
-
-**Next:** [Chapter 10 — The Technique Catalogue](./10_technique_catalogue.md) — every tool in one periodic table, then one card each.

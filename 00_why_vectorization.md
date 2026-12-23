@@ -1,10 +1,10 @@
 ---
-title: "Chapter 0 — Why Think About Vectorization?"
+title: "One order, many numbers"
+tease: "the order costs more than the work"
+dek: "Telling a processor what to do costs far more energy than doing it. So let one order count for many numbers."
+ten: "Imagine a teacher who walks to every single child and says “please open your book”. With thirty children that takes a while. It is easier to say it once, aloud, to the whole class. The opening takes just as long as before, but the talking is thirty times less. A processor can speak to a whole class of numbers too. Most programs still go from chair to chair."
+try: "Ask four people for their shoe size, one after the other, and time it. Then ask all of them at once to hold up a sheet with the number on it. What took so long the first time?"
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Chapter 0 — Why Think About Vectorization?
 
 > *"A modern core can finish sixteen multiply-adds in the time it takes to decide what to do next. Most code asks it to do one."*
 
@@ -18,7 +18,7 @@ interpreter overhead you pay per element. Then it says when *not* to care.
 
 <div class="receipts">
 <div class="receipt">
-<div class="r-head">SCALAR CORE &amp; CO.</div>
+<div class="r-head">Scalar core &amp; Co.</div>
 <div class="r-sub">1 x fp32 fused multiply-add</div>
 <div class="r-rule"></div>
 <div class="r-line"><span>instruction fetch + decode</span><span>~70 pJ</span></div>
@@ -32,7 +32,7 @@ interpreter overhead you pay per element. Then it says when *not* to care.
 <div class="r-barcode"></div>
 </div>
 <div class="receipt">
-<div class="r-head">VECTOR CORE &amp; CO.</div>
+<div class="r-head">Vector core &amp; Co.</div>
 <div class="r-sub">1 x 16-lane fp32 FMA (one instruction)</div>
 <div class="r-rule"></div>
 <div class="r-line"><span>instruction fetch + decode</span><span>~70 pJ</span></div>
@@ -48,8 +48,6 @@ interpreter overhead you pay per element. Then it says when *not* to care.
 </div>
 </div>
 <div class="genre-caption">Two receipts for the same work. The overhead line item is paid once per instruction, so a vector instruction splits it sixteen ways. This is why every accelerator is a vector or matrix machine.</div>
-
----
 
 ## Gap 1 — The arithmetic you leave on the table
 
@@ -82,8 +80,6 @@ On a GPU the same gap reappears one level up. An H100's tensor cores deliver abo
 FP16 throughput of its ordinary CUDA cores (about 15× their FP32 rate); code that never reaches a
 tensor core leaves that on the table however many threads it launches (NVIDIA H100 whitepaper, 2022).
 
----
-
 ## Gap 2 — The energy you spend deciding
 
 Arithmetic is cheap; *deciding which arithmetic to do* is not. Horowitz's ISSCC 2014 keynote put
@@ -109,7 +105,7 @@ possible machine for a workload that is <em>only</em> matrix multiplication? Hol
 Chapter 16, where the answer turns out to be a grid of multipliers with no instruction stream at all.</p>
 </div>
 
----
+<div class="lab" data-lab="pays"></div>
 
 ## Gap 3 — The interpreter in the loop
 
@@ -140,8 +136,6 @@ vectorized in the first sense and still run scalar machine code inside. A C loop
 interpreter entirely and still be scalar. This book uses the word for both and always says which.</p>
 </div>
 
----
-
 ## Vectorization is a way of thinking, not an instruction set
 
 The same move, *one decision applied to many data*, shows up at every layer an ML engineer touches.
@@ -161,8 +155,6 @@ That last row is why this matters even if you never write a kernel. Continuous b
 server is vectorization at the scale of a datacenter. The batch dimension plays the part of the
 lane, and the weight read is the instruction overhead it amortises.
 
----
-
 ## Why ML engineers in particular should care
 
 1. **Your shapes are hardware decisions.** Head dimensions of 64 or 128, hidden sizes that are
@@ -178,8 +170,6 @@ lane, and the weight read is the instruction overhead it amortises.
 4. **Chips are designed around it.** If you work anywhere near model–hardware co-design, the
    questions "how wide?", "how are masks done?" and "how is data fed?" *are* the architecture
    (Chapter 17).
-
----
 
 ## When not to care
 
@@ -199,9 +189,7 @@ to call it fewer times with bigger inputs (batching). If it is your own loop, th
 If it is waiting on memory, start at Chapter 7 and Chapter 9 before touching a single intrinsic.</p>
 </div>
 
----
-
-## Key Takeaways
+## Key takeaways
 
 - One core here has a 14.4× gap between scalar and AVX-512 peak with the same clock and units; scalar code uses about 7 % of it.
 - Instruction supply costs an order of magnitude more energy than the arithmetic it controls; vector, SIMT and matrix hardware all exist to amortise it.
@@ -210,7 +198,7 @@ If it is waiting on memory, start at Chapter 7 and Chapter 9 before touching a s
 - Vectorization raises the compute ceiling only; memory-bound code gains little (1.8× for saxpy from DRAM).
 - Reordering arithmetic to fill lanes changes floating-point results, so vectorization is a numerical decision as well as a performance one.
 
-## Check Yourself
+## Check yourself
 
 <details class="check"><summary>A colleague's NumPy code has no Python loops. Is it necessarily using SIMD instructions?</summary>
 No. It avoids the interpreter per element, which is usually the bigger win, but whether the machine code inside each NumPy call uses SIMD depends on the operation, the dtype, the memory layout and NumPy's CPU dispatch. Strided views, object dtypes and some reductions fall back to scalar loops.
@@ -232,12 +220,8 @@ Model shapes are constrained by lane and tile widths (head dimension, hidden siz
 
 | Source | Authors / Org, Year | Link | What this chapter takes from it |
 |--------|--------------------|------|--------------------------------|
-| Computing's Energy Problem (and what we can do about it) | Horowitz, ISSCC 2014 | doi:10.1109/ISSCC.2014.6757323 | Energy per add, multiply, cache and DRAM access at 45 nm |
-| Efficient Embedded Computing | Dally et al., IEEE Computer 2008 | doi:10.1109/MC.2008.224 | ~70 pJ instruction-supply overhead versus arithmetic |
-| There's plenty of room at the Top | Leiserson et al., Science 2020 | doi:10.1126/science.aam9744 | Python → optimised C matrix multiply speedup chain |
-| NVIDIA H100 Tensor Core GPU Architecture | NVIDIA, 2022 | nvidia.com whitepaper | Tensor-core vs CUDA-core throughput gap |
+| Computing's Energy Problem (and what we can do about it) | Horowitz, ISSCC 2014 | [doi:10.1109/ISSCC.2014.6757323](https://doi.org/10.1109/ISSCC.2014.6757323) | Energy per add, multiply, cache and DRAM access at 45 nm |
+| Efficient Embedded Computing | Dally et al., IEEE Computer 2008 | [doi:10.1109/MC.2008.224](https://doi.org/10.1109/MC.2008.224) | ~70 pJ instruction-supply overhead versus arithmetic |
+| There's plenty of room at the Top | Leiserson et al., Science 2020 | [doi:10.1126/science.aam9744](https://doi.org/10.1126/science.aam9744) | Python → optimised C matrix multiply speedup chain |
+| NVIDIA H100 Tensor Core GPU Architecture | NVIDIA, 2022 | [nvidia.com](https://nvidia.com) whitepaper | Tensor-core vs CUDA-core throughput gap |
 | This book's measurements | `tools/measurements/results.json` | [repo](https://github.com/divine-benevolence/vectorization/tree/main/tools/measurements) | `peak_fma`, `saxpy_memory_levels`, `pdist_*`, `reduction_orders` |
-
----
-
-**Next:** [Chapter 1 — The Whole Field on One Page](./01_grand_overview.md) — the six questions every vectorization decision answers, and the map for the rest of the book.

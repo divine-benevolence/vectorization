@@ -1,10 +1,8 @@
 ---
-title: "Appendix A — Glossary & Symbols"
+title: "Glossary"
+dek: "Every sign and every term, with one meaning each."
+bodyclass: no-terms
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Appendix A — Glossary & Symbols
 
 > *One term, one definition, one chapter where it lives.*
 
@@ -92,7 +90,3 @@ title: "Appendix A — Glossary & Symbols"
 | **VNNI** | x86 int8/int16 dot-product-accumulate instructions (`vpdpbusd`) | [3](./03_lanes_and_registers.md), [18](./18_ml_kernels.md) |
 | **Warp / wavefront** | 32 (NVIDIA) or 64/32 (AMD) threads executing one instruction | [15](./15_gpus_simt.md) |
 | **Wave quantization** | idle SMs in the last wave of a GPU grid | [15](./15_gpus_simt.md) |
-
----
-
-**Next:** [Appendix B — Math Reference](./appendix_b_math.md) — every formula in the book on one page.

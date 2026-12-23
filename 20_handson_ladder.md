@@ -1,10 +1,10 @@
 ---
-title: "Chapter 20 — Hands-On: One Kernel, Eight Rungs"
+title: "One problem, eight tries"
+tease: "from 42 to 0.05"
+dek: "The same sum, written eight times, on the same computer. The last is 834 times as fast as the first, and two steps on the way go down."
+ten: "Somebody wanted to know how far a thousand points are from a thousand others. The first program took a very long time. So they changed one thing and measured. Then another, and measured. Twice they were sure it would be faster, and it was not. In the end it was eight hundred times as fast. They got there because they measured every time, and not because they were always right."
+try: "Find the fastest way to put on your shoes. Guess first which of three ways will win. Then use a stopwatch."
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Chapter 20 — Hands-On: One Kernel, Eight Rungs
 
 > *"Every rung of the ladder is a different chapter of this book. The surprise is which rungs go down."*
 
@@ -17,7 +17,7 @@ loop of k-nearest-neighbours, k-means, RBF kernels, contrastive losses and embed
 go *down*, and the best result comes from changing the loop order, not from a flag. Everything here is
 reproducible with three commands.
 
-<div class="fig"><img src="./assets/images/pdist_ladder.svg" alt="Horizontal log-scale bar chart of eight implementations of pairwise distances, from 42 ns per pair-dimension for Python loops to 0.05 ns for reordered C loops with AVX-512"></div>
+<div class="fig"><div role="img" aria-label="Horizontal log-scale bar chart of eight implementations of pairwise distances, from 42 ns per pair-dimension for Python loops to 0.05 ns for reordered C loops with AVX-512">{% include figs/pdist_ladder.svg %}</div></div>
 
 ```bash
 python tools/measurements/run_bench.py      # C rungs (and every other C measurement), ~2 minutes
@@ -30,8 +30,6 @@ $$D_{ij} = \sum_{k=1}^{d} (X_{ik} - Y_{jk})^2, \qquad X \in \mathbb{R}^{n \times
 That is $n \cdot m \cdot d = 67$ million (pair, dimension) terms, about 200 million floating-point
 operations. All costs below are normalised to **ns per (pair × dimension)** so that the pure-Python rung,
 which had to be measured at $n = 96$, compares fairly.
-
----
 
 ## The rungs
 
@@ -50,8 +48,6 @@ Rungs 2 and 5 are the instructive failures. Rung 2 is "fully vectorized" NumPy a
 rung 3's half-vectorized loop, because it writes and reads a 256 MB temporary. Rung 5 adds AVX-512 to
 the compile line and gets nothing, because the compiler may not reorder the float sum. Neither problem
 is about lanes.
-
----
 
 ## Rung 1 → 2: leave the interpreter (25×)
 
@@ -175,8 +171,6 @@ accumulator, so there is no cross-lane reduction, no reordering of any float sum
 C, faster than the fast-math version, and *bit-identical* to the scalar version of the same loop order.
 This is **outer-loop vectorization**, and **layout change** made it cheap (Chapter 10, Ov and Sa).
 
----
-
 ## What the ladder teaches
 
 <div class="corkboard">
@@ -186,6 +180,8 @@ This is **outer-loop vectorization**, and **layout change** made it cheap (Chapt
 <div class="sticky g">The best fix needed no flag.<small>Reordering loops removed the reduction instead of permitting it (rung 8).</small></div>
 <div class="sticky o">Algorithms beat instructions.<small>The GEMM form is 488× over Python in three lines, with a numerical caveat (rung 7).</small></div>
 </div>
+
+<div class="lab" data-lab="rungs"></div>
 
 ### Rungs not taken
 
@@ -202,8 +198,6 @@ loop, which axis is currently the vector, and is it the reduction axis? If so, i
 axis you could put on the lanes instead?</p>
 </div>
 
----
-
 ## Do it yourself
 
 1. Pick a function in your code that is a Python loop over examples, rows or pairs.
@@ -214,9 +208,7 @@ axis you could put on the lanes instead?</p>
    loops or layouts before reaching for flags or intrinsics.
 4. At every rung record the time, the size, the machine, and which roof you are under (Chapter 9).
 
----
-
-## Key Takeaways
+## Key takeaways
 
 - On one core the same computation spanned 834× from pure Python to reordered AVX-512 C.
 - Two "upgrades" were not: full broadcasting lost to a row loop (memory), and AVX-512 flags did nothing until floating-point legality was addressed.
@@ -224,7 +216,7 @@ axis you could put on the lanes instead?</p>
 - Algorithmic reformulation into a GEMM is the most effective NumPy-level rung and carries a cancellation risk that needs a clamp or higher precision.
 - Each rung maps to one chapter; the ladder is a checklist for your own kernels.
 
-## Check Yourself
+## Check yourself
 
 <details class="check"><summary>Why is rung 8 bit-identical to the scalar version of the same loop order, but rung 6 is not bit-identical to rung 4?</summary>
 In rung 8 every output D[i][j] is still accumulated in the same k order by its own lane; vectorization runs different j in parallel without reordering any sum. Rung 6 splits each k-sum into partial sums across lanes, changing the order of additions.
@@ -242,12 +234,8 @@ It still vectorizes (no legality issue), but with 4 lanes instead of 8 or 16: in
 
 | Source | Authors / Org, Year | Link | What this chapter takes from it |
 |--------|--------------------|------|--------------------------------|
-| Billion-scale similarity search with GPUs (FAISS) | Johnson, Douze & Jégou, IEEE TBD 2019 | arXiv:1702.08734 | Distance computation as GEMM |
-| scikit-learn `pairwise_distances` / `euclidean_distances` documentation | scikit-learn | scikit-learn.org | The dot-product trick and its precision caveat |
-| PyTorch `torch.cdist` documentation (`compute_mode`) | PyTorch | pytorch.org/docs | Matmul vs direct computation |
-| There's plenty of room at the Top | Leiserson et al., Science 2020 | doi:10.1126/science.aam9744 | The original "ladder" methodology for matmul |
+| Billion-scale similarity search with GPUs (FAISS) | Johnson, Douze & Jégou, IEEE TBD 2019 | [arXiv:1702.08734](https://arxiv.org/abs/1702.08734) | Distance computation as GEMM |
+| scikit-learn `pairwise_distances` / `euclidean_distances` documentation | scikit-learn | [scikit-learn.org](https://scikit-learn.org) | The dot-product trick and its precision caveat |
+| PyTorch `torch.cdist` documentation (`compute_mode`) | PyTorch | [pytorch.org/docs](https://pytorch.org/docs) | Matmul vs direct computation |
+| There's plenty of room at the Top | Leiserson et al., Science 2020 | [doi:10.1126/science.aam9744](https://doi.org/10.1126/science.aam9744) | The original "ladder" methodology for matmul |
 | This book's code and measurements | `code/vzlab/patterns.py`, `code/bench/bench.c`, `results.json`, `remarks.txt` | [repo](https://github.com/divine-benevolence/vectorization) | Every rung; correctness tests |
-
----
-
-**Next:** [Chapter 21 — The Debugging & Profiling Playbook](./21_debugging_playbook.md) — when the kernel is slow, wrong, or slow only sometimes.

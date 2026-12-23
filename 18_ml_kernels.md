@@ -1,10 +1,10 @@
 ---
-title: "Chapter 18 — Vectorizing ML Kernels"
+title: "Inside a language model"
+tease: "the easy part is the multiplying"
+dek: "The large multiplications are solved. Speed is won or lost in the small things between them: softmax, norms, attention, tiny numbers."
+ten: "In a big kitchen there is a giant oven that bakes four hundred breads at once. Everybody admires the oven. But somebody has to weigh the flour, take the loaves out and wipe the table. If those take longer than the baking, the oven stands empty. Fast kitchens think about the wiping."
+try: "Watch somebody cook for ten minutes and count two things: minutes when something is really cooking, and minutes of fetching, opening and tidying."
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Chapter 18 — Vectorizing ML Kernels
 
 > *"In a transformer the matrix multiplies are the easy part. Everything between them decides whether the matrix engine waits."*
 
@@ -25,8 +25,6 @@ quantized dot products, convolution, embeddings and sampling. Each section names
 <div class="roll-axis"><span></span><span class="ticks"><span>0</span><span></span><span></span><span></span><span>1×</span><span></span><span></span><span></span><span>2×</span><span></span><span></span><span></span><span>3×</span><span></span><span></span><span>4×</span></span></div>
 <div class="roll-legend">Each bar is one pass over the row in memory. Softmax is memory-bound (≈5 FLOP per element), so passes are runtime. Online softmax saves one; FlashAttention never writes the scores at all.</div>
 </div>
-
----
 
 ## Elementwise: activations and the vectorized `exp`
 
@@ -50,7 +48,7 @@ built the same way, or replaced by cheaper approximations. Hardware special-func
 evaluate a few functions such as `exp2` at reduced precision, and newer GPUs added SFU throughput
 specifically because attention's softmax had become the bottleneck (Chapter 5).
 
----
+<div class="lab" data-lab="powers"></div>
 
 ## Row reductions: softmax, LayerNorm, RMSNorm
 
@@ -98,8 +96,6 @@ compute logits tile by tile, keep an online logsumexp, and discard each tile. Wh
 training loop materialises a huge tensor only to reduce it immediately?</p>
 </div>
 
----
-
 ## GEMM: register blocking from first principles
 
 High-performance GEMM on a CPU (GotoBLAS, BLIS, OpenBLAS, oneDNN) is five loops around a tiny
@@ -136,7 +132,7 @@ book's unblocked `mm_ikj` reached 46.6 GFLOP/s, 25 % of the core's peak. Registe
 blocking and packing are the remaining distance, and on this core AMX raises the ceiling a further
 13× (Chapter 16).
 
----
+<div class="lab" data-lab="block"></div>
 
 ## Attention: FlashAttention as five techniques
 
@@ -164,8 +160,6 @@ batching many sequences so that the *weights*, at least, are shared (Chapter 19)
 the cache in fixed-size blocks and gathers them by a block table, a **gather** whose rows are long and
 contiguous, which is the friendly case from Chapter 7.
 
----
-
 ## Quantized dot products
 
 | Kernel | Vector trick | Where it bites |
@@ -182,8 +176,6 @@ Subtract $128 \cdot (2 + 1) = 384$: $383 - 384 = -1$. ✓
 The [quantization book](https://divine-benevolence.github.io/quantization) in this knowledge base covers formats
 and accuracy; this chapter's point is that every quantized kernel is first a vectorization problem of
 unpacking, widening and dot-product-accumulating.
-
----
 
 ## Convolution, embeddings and sampling
 
@@ -203,8 +195,6 @@ The **Gumbel-max trick** turns sampling into an argmax: $\arg\max_i (\log p_i + 
 $g_i \sim \text{Gumbel}(0, 1)$ samples from $p$. That is a map plus a reduction, both docile, with no
 sort and no scan.
 
----
-
 ## A fused-kernel checklist
 
 | Ask | Because |
@@ -216,9 +206,7 @@ sort and no scan.
 | Are accumulators wide enough? | fp16/bf16 sums need fp32 accumulators; int8 dots need int32 |
 | Is the result deterministic across batch sizes and hardware? | reduction trees differ by $V$ and by split (Chapter 6) |
 
----
-
-## Key Takeaways
+## Key takeaways
 
 - Vectorized math functions are branch-free range reduction + polynomial + exponent reconstruction; that is what `-fno-math-errno` and fast-math let compilers call.
 - Row reductions (softmax, LayerNorm, RMSNorm, cross-entropy) are memory-bound; online algorithms cut passes, and fusion removes them.
@@ -227,7 +215,7 @@ sort and no scan.
 - Decode attention is a GEMV over the KV cache, about 1 FLOP/B; only fewer bytes (GQA, KV quantization) or more reuse (batching) help.
 - Quantized kernels are vectorization problems first: unpacking, widening and dot-product instructions with sign and scale bookkeeping.
 
-## Check Yourself
+## Check yourself
 
 <details class="check"><summary>Why can't you vectorize the online softmax recurrence across the columns of one row the same way you vectorize a sum?</summary>
 You can: the (m, ℓ) pair has an associative merge, (m₁, ℓ₁) ⊕ (m₂, ℓ₂) = (max, ℓ₁e^{m₁−max} + ℓ₂e^{m₂−max}). Each lane keeps its own (m, ℓ) over a strided subset of columns, and the lanes are merged with a tree at the end, exactly like partial sums.
@@ -245,17 +233,13 @@ At batch 1 it is a GEMV, memory-bound on weight bytes, so 4-bit weights cut time
 
 | Source | Authors / Org, Year | Link | What this chapter takes from it |
 |--------|--------------------|------|--------------------------------|
-| Online normalizer calculation for softmax | Milakov & Gimelshein, 2018 | arXiv:1805.02867 | Online softmax recurrence |
-| FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness | Dao et al., NeurIPS 2022 | arXiv:2205.14135 | Tiling, fusion, HBM-access bound |
-| FlashAttention-3 | Shah et al., 2024 | arXiv:2407.08608 | Hopper wgmma/TMA, fp8 |
-| Anatomy of High-Performance Matrix Multiplication | Goto & van de Geijn, ACM TOMS 2008 | doi:10.1145/1356052.1356053 | Layered blocking, packing, microkernel |
-| BLIS: A Framework for Rapidly Instantiating BLAS Functionality | Van Zee & van de Geijn, ACM TOMS 2015 | doi:10.1145/2764454 | Microkernel register blocking |
-| SLEEF: A Portable Vectorized Library of C Standard Mathematical Functions | Shibata & Petrogalli, IEEE TPDS 2020 | arXiv:2001.09258 | Vectorized exp/log/trig construction |
+| Online normalizer calculation for softmax | Milakov & Gimelshein, 2018 | [arXiv:1805.02867](https://arxiv.org/abs/1805.02867) | Online softmax recurrence |
+| FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness | Dao et al., NeurIPS 2022 | [arXiv:2205.14135](https://arxiv.org/abs/2205.14135) | Tiling, fusion, HBM-access bound |
+| FlashAttention-3 | Shah et al., 2024 | [arXiv:2407.08608](https://arxiv.org/abs/2407.08608) | Hopper wgmma/TMA, fp8 |
+| Anatomy of High-Performance Matrix Multiplication | Goto & van de Geijn, ACM TOMS 2008 | [doi:10.1145/1356052.1356053](https://doi.org/10.1145/1356052.1356053) | Layered blocking, packing, microkernel |
+| BLIS: A Framework for Rapidly Instantiating BLAS Functionality | Van Zee & van de Geijn, ACM TOMS 2015 | [doi:10.1145/2764454](https://doi.org/10.1145/2764454) | Microkernel register blocking |
+| SLEEF: A Portable Vectorized Library of C Standard Mathematical Functions | Shibata & Petrogalli, IEEE TPDS 2020 | [arXiv:2001.09258](https://arxiv.org/abs/2001.09258) | Vectorized exp/log/trig construction |
 | Updating Formulae and a Pairwise Algorithm for Computing Sample Variances | Chan, Golub & LeVeque, 1979 | Stanford CS tech report | Parallel Welford merge |
-| Efficient Memory Management for Large Language Model Serving with PagedAttention | Kwon et al., SOSP 2023 | arXiv:2309.06180 | Block-table KV cache (gather of pages) |
-| A* Sampling | Maddison, Tarlow & Minka, NeurIPS 2014 | arXiv:1411.0030 | Gumbel-max trick: sampling as an argmax |
+| Efficient Memory Management for Large Language Model Serving with PagedAttention | Kwon et al., SOSP 2023 | [arXiv:2309.06180](https://arxiv.org/abs/2309.06180) | Block-table KV cache (gather of pages) |
+| A* Sampling | Maddison, Tarlow & Minka, NeurIPS 2014 | [arXiv:1411.0030](https://arxiv.org/abs/1411.0030) | Gumbel-max trick: sampling as an argmax |
 | This book's code and measurements | `code/vzlab/patterns.py`; `results.json` | [repo](https://github.com/divine-benevolence/vectorization) | Online softmax test; `mm_ikj`, `dot_accumulators_L1`, `amx_peak` |
-
----
-
-**Next:** [Chapter 19 — Batching: Vectorization at System Scale](./19_batching_systems.md) — the batch is the widest vector you will ever control.

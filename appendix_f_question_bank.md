@@ -1,12 +1,14 @@
 ---
-title: "Appendix F — Question Bank"
+title: "Sixty questions to test yourself"
+tease: "with short answers"
+dek: "Cover the answers, say yours aloud, then look."
+ten: "These are quiz cards. Read a question, look at the ceiling, say what you think, and only then look. It is not bad to be wrong. It is bad to look too soon."
+try: "Let somebody ask you five of them. Then change places and find out whether they are better at guessing."
 ---
 
-[← Back to Table of Contents](./README.md)
-
-# Appendix F — Question Bank
-
 > *Sixty questions for self-study, interviews and reading groups, keyed to chapters. Answers are one click away; try first.*
+
+<div class="lab" data-lab="deal"></div>
 
 ## Foundations (Chapters 0–5)
 
@@ -212,6 +214,3 @@ Relative to the magnitude of the partial sums (≈ √n·ε typical, n·ε worst
 The gradient all-reduce.
 </details>
 
----
-
-**Back to:** [Table of Contents](./README.md)

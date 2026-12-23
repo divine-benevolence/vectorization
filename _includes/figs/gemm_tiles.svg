@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="470" viewBox="0 0 860 470" aria-hidden="true">
+<rect width="860" height="470" fill="var(--surface)"/>
+<text x="24.0" y="32.0" font-family="var(--f-ui)" font-size="16" fill="var(--ink)" text-anchor="start" font-weight="600" >GEMM as a box of multiply-adds: tiling picks a sub-box that fits in fast memory</text>
+<text x="24.0" y="52.0" font-family="var(--f-ui)" font-size="12" fill="var(--ink-3)" text-anchor="start" font-weight="400" >C[M×N] += A[M×K] · B[K×N] — every point (m, n, k) is one FMA; a tile reuses its A and B panels many times</text>
+<path d="M330.0,240.0 L506.0,328.0 L374.0,394.0 L198.0,306.0 Z" fill="var(--sunk)" fill-opacity="1.0" stroke="var(--ink-3)" stroke-width="1"><title>the full M×N×K iteration box (bottom)</title></path>
+<path d="M330.0,240.0 L330.0,108.0 L198.0,174.0 L198.0,306.0 Z" fill="var(--sunk)" fill-opacity="1.0" stroke="var(--ink-3)" stroke-width="1"><title></title></path>
+<path d="M330.0,240.0 L506.0,328.0 L506.0,196.0 L330.0,108.0 Z" fill="var(--sunk)" fill-opacity="1.0" stroke="var(--ink-3)" stroke-width="1"><title></title></path>
+<path d="M352.0,207.0 L418.0,240.0 L374.0,262.0 L308.0,229.0 Z" fill="var(--c1)" fill-opacity="0.85" stroke="var(--c1)" stroke-width="1"><title>one tile: Mt×Nt×Kt FMAs</title></path>
+<path d="M308.0,295.0 L374.0,328.0 L374.0,262.0 L308.0,229.0 Z" fill="var(--c1)" fill-opacity="0.55" stroke="var(--c1)" stroke-width="1"><title></title></path>
+<path d="M418.0,306.0 L374.0,328.0 L374.0,262.0 L418.0,240.0 Z" fill="var(--c1)" fill-opacity="0.4" stroke="var(--c1)" stroke-width="1"><title></title></path>
+<path d="M286.0,240.0 L242.0,262.0 L242.0,196.0 L286.0,174.0 Z" fill="var(--c5)" fill-opacity="0.8" stroke="var(--c5)" stroke-width="1"><title>A panel (Mt×Kt) — reused for every n in the tile</title></path>
+<path d="M396.0,251.0 L462.0,284.0 L462.0,218.0 L396.0,185.0 Z" fill="var(--c3)" fill-opacity="0.8" stroke="var(--c3)" stroke-width="1"><title>B panel (Kt×Nt) — reused for every m in the tile</title></path>
+<path d="M352.0,295.0 L418.0,328.0 L374.0,350.0 L308.0,317.0 Z" fill="var(--c4)" fill-opacity="0.8" stroke="var(--c4)" stroke-width="1"><title>C tile (Mt×Nt) — accumulates over k, stays in registers</title></path>
+<text x="189.2" y="310.4" font-family="var(--f-ui)" font-size="14" fill="var(--ink)" text-anchor="middle" font-weight="600" >m</text>
+<text x="514.8" y="332.4" font-family="var(--f-ui)" font-size="14" fill="var(--ink)" text-anchor="middle" font-weight="600" >n</text>
+<text x="330.0" y="97.0" font-family="var(--f-ui)" font-size="14" fill="var(--ink)" text-anchor="middle" font-weight="600" >k</text>
+<rect x="560" y="130" width="12" height="12" rx="2" fill="var(--c1)"/>
+<text x="580.0" y="140.0" font-family="var(--f-ui)" font-size="13" fill="var(--ink)" text-anchor="start" font-weight="600" >Tile</text>
+<text x="580.0" y="158.0" font-family="var(--f-ui)" font-size="12" fill="var(--ink-2)" text-anchor="start" font-weight="400" >Mt·Nt·Kt FMAs, done in fast memory</text>
+<rect x="560" y="178" width="12" height="12" rx="2" fill="var(--c5)"/>
+<text x="580.0" y="188.0" font-family="var(--f-ui)" font-size="13" fill="var(--ink)" text-anchor="start" font-weight="600" >A panel</text>
+<text x="580.0" y="206.0" font-family="var(--f-ui)" font-size="12" fill="var(--ink-2)" text-anchor="start" font-weight="400" >Mt·Kt values, read once per tile</text>
+<rect x="560" y="226" width="12" height="12" rx="2" fill="var(--c3)"/>
+<text x="580.0" y="236.0" font-family="var(--f-ui)" font-size="13" fill="var(--ink)" text-anchor="start" font-weight="600" >B panel</text>
+<text x="580.0" y="254.0" font-family="var(--f-ui)" font-size="12" fill="var(--ink-2)" text-anchor="start" font-weight="400" >Kt·Nt values, read once per tile</text>
+<rect x="560" y="274" width="12" height="12" rx="2" fill="var(--c4)"/>
+<text x="580.0" y="284.0" font-family="var(--f-ui)" font-size="13" fill="var(--ink)" text-anchor="start" font-weight="600" >C tile</text>
+<text x="580.0" y="302.0" font-family="var(--f-ui)" font-size="12" fill="var(--ink-2)" text-anchor="start" font-weight="400" >Mt·Nt accumulators in registers</text>
+<text x="560.0" y="338.0" font-family="var(--f-ui)" font-size="12" fill="var(--ink)" text-anchor="start" font-weight="600" >Reuse = FMAs / values loaded</text>
+<text x="560.0" y="358.0" font-family="var(--f-m)" font-size="12" fill="var(--ink-2)" text-anchor="start" font-weight="400" >= Mt·Nt·Kt / (Mt·Kt + Kt·Nt)</text>
+<text x="560.0" y="378.0" font-family="var(--f-m)" font-size="12" fill="var(--ink-2)" text-anchor="start" font-weight="400" >= 1 / (1/Nt + 1/Mt)  per k-step</text>
+<text x="560.0" y="402.0" font-family="var(--f-ui)" font-size="12" fill="var(--ink-2)" text-anchor="start" font-weight="400" >Bigger tiles → more FLOPs per byte →</text>
+<text x="560.0" y="420.0" font-family="var(--f-ui)" font-size="12" fill="var(--ink-2)" text-anchor="start" font-weight="400" >the kernel climbs the roofline slope.</text>
+</svg>

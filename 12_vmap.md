@@ -1,10 +1,10 @@
 ---
-title: "Chapter 12 — Automatic Batching: vmap, jit & Friends"
+title: "Write it for one, run it for all"
+tease: "the framework finds the boat"
+dek: "You describe what should happen to one example. The framework rewrites the program so that it happens to a thousand at once."
+ten: "You write down how to decorate one cookie: icing, two sprinkles, a cherry. Then you hand the note to a helper who has a very wide brush and a sprinkle machine. The helper reads “icing” and does it for the whole tray. Then “sprinkles”, for the whole tray. You never wrote a word about trays."
+try: "Write down how to fold one paper boat. Then fold five, but do the first fold on all five, then the second on all five. Was it quicker?"
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Chapter 12 — Automatic Batching: vmap, jit & Friends
 
 > *"Write the function for one example. Let the framework find the vector."*
 
@@ -37,8 +37,6 @@ per_example_grads = jax.vmap(jax.grad(loss),
 <li><span class="pin">6</span><b>Transforms compose.</b> vmap of grad gives one gradient per example, the building block of differentially private SGD, influence functions and per-sample clipping.</li>
 </ol>
 </div>
-
----
 
 ## What vmap actually does: batching rules
 
@@ -90,8 +88,6 @@ ensembles or per-example LoRA adapters? The GEMM becomes a batched GEMM with no 
 the roofline's lines does that move you onto?</p>
 </div>
 
----
-
 ## Batching rules for the primitives that matter
 
 | Primitive (one example) | Under vmap | Vectorization consequence |
@@ -109,7 +105,7 @@ the roofline's lines does that move you onto?</p>
 The `cond` and `while_loop` rows are Chapter 8 again, discovered by a compiler instead of by hand. vmap
 cannot make divergence disappear; it can only make it uniform.
 
----
+<div class="lab" data-lab="axes"></div>
 
 ## What vmap is good for
 
@@ -122,8 +118,6 @@ cannot make divergence disappear; it can only make it uniform.
 | **Many environments / simulations** | `vmap(step)` over states | Brax, Gymnax: thousands of environments per call |
 | **Hyperparameter sweeps** | vmap over learning rates or seeds | many small training runs in parallel |
 | **Pairwise functions** | `vmap(vmap(f, (None, 0)), (0, None))` | an all-pairs kernel from a two-argument function |
-
----
 
 ## What vmap cannot batch
 
@@ -141,8 +135,6 @@ cannot make divergence disappear; it can only make it uniform.
 warning, for operators without a batching rule. If a vmapped function is mysteriously slow, look for that
 warning before profiling anything else.</p>
 </div>
-
----
 
 ## `jit`: from batched program to vector instructions
 
@@ -176,8 +168,6 @@ dynamic shape that forces recompilation. Read the output code before reaching fo
 <code>mode="max-autotune"</code>.</p>
 </div>
 
----
-
 ## Choosing between vmap, manual batching and a loop
 
 | Situation | Choose | Why |
@@ -188,9 +178,7 @@ dynamic shape that forces recompilation. Read the output code before reaching fo
 | Heavy per-example control flow (search, parsing) | **a loop**, or vectorize *across* examples by hand (Chapter 2) | vmap would compute every branch for every example |
 | Many independent tiny models | **vmap over stacked params** | one batched GEMM instead of many launches |
 
----
-
-## Key Takeaways
+## Key takeaways
 
 - vmap rewrites the program so every primitive carries a batch axis; it does not loop. Each primitive has a batching rule.
 - The headline rewrite is GEMV → GEMM: shared weights are read once per batch. Measured: 4526× over a loop of jitted single-example calls, mostly dispatch overhead.
@@ -199,7 +187,7 @@ dynamic shape that forces recompilation. Read the output code before reaching fo
 - `jit` and `torch.compile` turn the batched program into vector code: fusion removes temporaries, heavy ops go to libraries, the rest becomes generated SIMD or Triton code.
 - Transforms compose: vmap of grad gives per-example gradients, and vmap of vmap gives all-pairs kernels.
 
-## Check Yourself
+## Check yourself
 
 <details class="check"><summary>What does <code>jax.vmap(jnp.dot, in_axes=(0, None))</code> compute for a (B, n) first argument and an (n,) second?</summary>
 A dot product of each of the B rows with the shared vector: a matrix-vector product of shape (B,). The batching rule turns B dot products into one GEMV.
@@ -217,13 +205,9 @@ Tracing fails (a concrete boolean is needed from a traced value). Use <code>jnp.
 
 | Source | Authors / Org, Year | Link | What this chapter takes from it |
 |--------|--------------------|------|--------------------------------|
-| JAX: composable transformations of Python+NumPy programs | Bradbury et al., Google, 2018– | github.com/jax-ml/jax | vmap, jit, batching rules, jaxprs |
-| Compiling machine learning programs via high-level tracing | Frostig, Johnson & Leary, SysML 2018 | mlsys.org | JAX tracing and XLA compilation |
-| torch.func (functorch) documentation: vmap, UX limitations | PyTorch | pytorch.org/docs/stable/func.html | Batching rules, fallback, randomness |
-| PyTorch 2: Faster Machine Learning Through Dynamic Python Bytecode Transformation and Graph Compilation | Ansel et al., ASPLOS 2024 | doi:10.1145/3620665.3640366 | TorchInductor: fusion, Triton and C++/`Vectorized` codegen |
-| Deep Learning with Differential Privacy | Abadi et al., CCS 2016 | arXiv:1607.00133 | Per-example gradients as a use case |
+| JAX: composable transformations of Python+NumPy programs | Bradbury et al., Google, 2018– | [github.com/jax-ml/jax](https://github.com/jax-ml/jax) | vmap, jit, batching rules, jaxprs |
+| Compiling machine learning programs via high-level tracing | Frostig, Johnson & Leary, SysML 2018 | [mlsys.org](https://mlsys.org) | JAX tracing and XLA compilation |
+| torch.func (functorch) documentation: vmap, UX limitations | PyTorch | [pytorch.org/docs/stable/func.html](https://pytorch.org/docs/stable/func.html) | Batching rules, fallback, randomness |
+| PyTorch 2: Faster Machine Learning Through Dynamic Python Bytecode Transformation and Graph Compilation | Ansel et al., ASPLOS 2024 | [doi:10.1145/3620665.3640366](https://doi.org/10.1145/3620665.3640366) | TorchInductor: fusion, Triton and C++/`Vectorized` codegen |
+| Deep Learning with Differential Privacy | Abadi et al., CCS 2016 | [arXiv:1607.00133](https://arxiv.org/abs/1607.00133) | Per-example gradients as a use case |
 | This book's measurement | `tools/measurements/vmap_jaxpr.py`, `vmap_jaxpr.txt` | [repo](https://github.com/divine-benevolence/vectorization/tree/main/tools/measurements) | Jaxprs before/after vmap; loop vs vmap timing |
-
----
-
-**Next:** [Chapter 13 — Compiler Auto-Vectorization](./13_auto_vectorization.md) — the layer below: how a compiler turns your loop into SIMD, and why it so often says no.

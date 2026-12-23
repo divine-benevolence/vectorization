@@ -1,12 +1,14 @@
 ---
-title: "Appendix B — Math Reference"
+title: "Every formula, checked"
+tease: "with a number behind each"
+dek: "All the sums of this book in one place, each with a small example you can do on a calculator."
+ten: "This page is like the last page of a maths book, where all the rules stand together. You do not have to read it from top to bottom. You come here when you have forgotten one."
+try: "Choose one formula and put in small numbers from your own life."
 ---
 
-[← Back to Table of Contents](./README.md)
-
-# Appendix B — Math Reference
-
 > *Every formula in the book, with the numerical check that goes with it.*
+
+<div class="lab" data-lab="formula"></div>
 
 ## Lanes and tails
 
@@ -103,7 +105,3 @@ $\eta = \sum_b \ell_b / (B \max_b \ell_b)$. Check: lengths 11, 4, 16, 7, 9, 5: $
 
 With activations $a$ shifted to unsigned $a + 128$: $a \cdot w = (a + 128)\cdot w - 128 \sum_k w_k$.
 Check: $a = (-3, 5)$, $w = (2, 1)$: $383 - 384 = -1$. ([Ch 18](./18_ml_kernels.md))
-
----
-
-**Next:** [Appendix C — Technique Index](./appendix_c_technique_index.md) — every technique in one table.

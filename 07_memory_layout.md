@@ -1,10 +1,10 @@
 ---
-title: "Chapter 7 — Memory Is the Real Vector"
+title: "Getting the numbers on board"
+tease: "you pay for the box, not for the egg"
+dek: "Memory hands out boxes of 64 bytes. If you use only one number of each box, no wide boat in the world will help."
+ten: "Eggs are sold in boxes of ten. If you want ten eggs, you carry one box. Now imagine a shop where every box has only one white egg, and you want white ones. For ten white eggs you carry ten boxes home. Computers fetch numbers in boxes too. So the clever thing is to put the numbers you need together into the same box before you begin."
+try: "Take a pack of cards that is shuffled and find all the hearts. Then sort it by suit and find them again. Where did the time go?"
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Chapter 7 — Memory Is the Real Vector
 
 > *"The processor does not load elements. It loads cache lines, and charges you for every one you touch."*
 
@@ -25,14 +25,12 @@ it: **choose the layout first; the vectorization follows.**
 </div>
 <div class="genre-caption">fp32 elements in 64-byte cache lines. Cyan or coloured: used. Grey: moved but unused. The lane count of the instruction is irrelevant to the bytes moved; the layout decides.</div>
 
----
-
 ## The memory hierarchy sets the ceiling
 
 The same `saxpy` loop ($y = a x + y$: 2 FLOP and 12 bytes per element) compiled four ways and run on
 arrays sized to live in each level of the hierarchy (`saxpy_memory_levels`, one core):
 
-<div class="fig"><img src="./assets/images/saxpy_levels.svg" alt="Grouped bar chart of saxpy bandwidth: in L1 scalar 34, SSE2 128, AVX2 220, AVX-512 314 GB/s; in DRAM 12, 18, 20, 21 GB/s"></div>
+<div class="fig"><div role="img" aria-label="Grouped bar chart of saxpy bandwidth: in L1 scalar 34, SSE2 128, AVX2 220, AVX-512 314 GB/s; in DRAM 12, 18, 20, 21 GB/s">{% include figs/saxpy_levels.svg %}</div></div>
 
 | Data lives in | Scalar | SSE2 | AVX2 | AVX-512 | AVX-512 over scalar | AVX-512 over SSE2 |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|
@@ -54,14 +52,12 @@ operations run from L1 or L2? If the answer is "almost none", the most valuable 
 each byte fewer times (fusion, Chapter 18), not to widen the arithmetic.</p>
 </div>
 
----
-
 ## Stride: the cost of every skipped byte
 
 `y[i] = 2 * x[i*s]` reads one float out of every $s$. Cost per useful element, 1 M outputs
 (`stride_sweep`):
 
-<div class="fig"><img src="./assets/images/stride_sweep.svg" alt="Line chart: cost per element rises from about 0.3 ns at stride 1 to 2.5 ns at stride 16 and about 8 ns at stride 32, identical for scalar, AVX-512 and gather code"></div>
+<div class="fig"><div role="img" aria-label="Line chart: cost per element rises from about 0.3 ns at stride 1 to 2.5 ns at stride 16 and about 8 ns at stride 32, identical for scalar, AVX-512 and gather code">{% include figs/stride_sweep.svg %}</div></div>
 
 The three lines are nearly on top of each other. The AVX-512 auto-vectorized loop and the hand-written
 `vgatherdps` loop are no faster than scalar code at any stride, because the bottleneck is lines
@@ -78,8 +74,6 @@ and the hardware prefetcher, which follows strides only within a page, helps les
 `vzlab.memory.lines_touched` and the lab below count lines for any pattern.
 
 <div class="lab" data-lab="stride"></div>
-
----
 
 ## Layout: arrays of structs versus structs of arrays
 
@@ -120,7 +114,7 @@ both properties. It is exactly what oneDNN's <code>nChw16c</code> layout is for 
 16 channels of one pixel stored together, the pixels in order.</p>
 </div>
 
----
+<div class="lab" data-lab="fields"></div>
 
 ## Tensor layouts are the same decision
 
@@ -151,8 +145,6 @@ Swapping two loops was worth 22×, and it was the precondition for vectorization
 with `-ffast-math`, because its inner loop is strided. This is **loop interchange**, the oldest layout
 fix there is ([Chapter 10](./10_technique_catalogue.md)).
 
----
-
 ## GPUs: coalescing is the memory strip for warps
 
 On a GPU the 32 threads of a warp issue their loads together, and the memory system merges
@@ -169,8 +161,6 @@ On a GPU the 32 threads of a warp issue their loads together, and the memory sys
 The classic fix for column access is to load the tile **row-wise into shared memory** (coalesced) and
 read it column-wise from there, where the constraint is different: 32 *banks*, so a column of a 32-wide
 tile hits one bank 32 times unless the tile is padded to 33 columns ([Chapter 15](./15_gpus_simt.md)).
-
----
 
 ## Gathers: legal, general and slow
 
@@ -194,8 +184,6 @@ cost is one cache-miss latency per row, overlapped across rows by the out-of-ord
 warps. Paged KV caches work the same way, page by page.</p>
 </div>
 
----
-
 ## Alignment, streaming stores and prefetching
 
 - **Alignment.** A 64-byte AVX-512 load from an address that is not a multiple of 64 spans two cache
@@ -210,9 +198,7 @@ warps. Paged KV caches work the same way, page by page.</p>
   Software prefetch (`_mm_prefetch`) helps irregular but predictable access, such as the next few gather
   indices; it rarely helps a contiguous loop.
 
----
-
-## Key Takeaways
+## Key takeaways
 
 - Hardware moves whole cache lines (64 B on CPUs, 32-byte sectors on NVIDIA GPUs); cost follows lines touched, not lanes filled.
 - Wider registers lost their advantage once data left L2: AVX-512 saxpy was 9.1× scalar from L1, 1.5× from L3 and 1.8× from DRAM, and only 1.14× over SSE2 from DRAM.
@@ -221,7 +207,7 @@ warps. Paged KV caches work the same way, page by page.</p>
 - Tensor layouts (NCHW, NHWC, blocked) and matmul loop order are the same decision: which axis is contiguous. Interchanging two loops was worth 22× in matmul.
 - Gathers make indirect loops legal to vectorize, not fast; turn small lookups into shuffles and long-row lookups into contiguous loads.
 
-## Check Yourself
+## Check yourself
 
 <details class="check"><summary>Why can AVX-512 saxpy from DRAM not be 16× faster than scalar saxpy from DRAM?</summary>
 From DRAM the loop moves 12 bytes per element and one core can pull only about 21 GB/s. Even SSE2 code issues loads fast enough to nearly saturate that; extra lanes reduce instruction count but not bytes. The measured ceiling was 20.8 GB/s for AVX-512 versus 18.3 for SSE2.
@@ -243,14 +229,10 @@ Array of structs of arrays: records grouped in blocks of V, each block storing e
 
 | Source | Authors / Org, Year | Link | What this chapter takes from it |
 |--------|--------------------|------|--------------------------------|
-| What Every Programmer Should Know About Memory | Drepper, 2007 | akkadia.org/drepper/cpumemory.pdf | Cache lines, prefetching, non-temporal stores |
-| Intel 64 and IA-32 Architectures Optimization Reference Manual | Intel, 2024 | intel.com | Line splits, streaming stores, prefetcher behaviour |
-| CUDA C++ Best Practices Guide — Coalesced Access to Global Memory | NVIDIA | docs.nvidia.com/cuda | Sector-based coalescing, shared-memory transpose |
-| NVIDIA Deep Learning Performance — Convolutional Layers User's Guide | NVIDIA | docs.nvidia.com/deeplearning/performance | NHWC for tensor-core convolutions |
-| oneDNN Developer Guide — Understanding Memory Formats | Intel | oneapi-src.github.io/oneDNN | Blocked layouts such as nChw16c |
-| PyTorch channels_last memory format tutorial | PyTorch | pytorch.org/tutorials | Layout change by strides only |
+| What Every Programmer Should Know About Memory | Drepper, 2007 | [akkadia.org/drepper/cpumemory.pdf](https://akkadia.org/drepper/cpumemory.pdf) | Cache lines, prefetching, non-temporal stores |
+| Intel 64 and IA-32 Architectures Optimization Reference Manual | Intel, 2024 | [intel.com](https://intel.com) | Line splits, streaming stores, prefetcher behaviour |
+| CUDA C++ Best Practices Guide — Coalesced Access to Global Memory | NVIDIA | [docs.nvidia.com/cuda](https://docs.nvidia.com/cuda) | Sector-based coalescing, shared-memory transpose |
+| NVIDIA Deep Learning Performance — Convolutional Layers User's Guide | NVIDIA | [docs.nvidia.com/deeplearning/performance](https://docs.nvidia.com/deeplearning/performance) | NHWC for tensor-core convolutions |
+| oneDNN Developer Guide — Understanding Memory Formats | Intel | [oneapi-src.github.io/oneDNN](https://oneapi-src.github.io/oneDNN) | Blocked layouts such as nChw16c |
+| PyTorch channels_last memory format tutorial | PyTorch | [pytorch.org/tutorials](https://pytorch.org/tutorials) | Layout change by strides only |
 | This book's measurements | `tools/measurements/results.json` | [repo](https://github.com/divine-benevolence/vectorization/tree/main/tools/measurements) | `saxpy_memory_levels`, `stride_sweep`, `width_ladder_L1` (AoS/SoA), `matmul_loop_order` |
-
----
-
-**Next:** [Chapter 8 — Masks, Predication, Divergence & Tails](./08_control_flow.md) — what to do when not every lane wants the same thing.

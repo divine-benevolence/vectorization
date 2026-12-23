@@ -1,10 +1,10 @@
 ---
-title: "Chapter 8 — Masks, Predication, Divergence & Tails"
+title: "When not everybody has to row"
+tease: "both ways, and then forget one"
+dek: "In a boat nobody can turn off alone. So the whole crew rows both ways, and each keeps the result it needs."
+ten: "The whole class is told: whoever wears glasses stands up. In a computer that works in lockstep, the class first does everything for children with glasses, and the others sit and wait. Then it does everything for children without, and the first ones wait. It sounds silly. But it is still faster than asking each child alone."
+try: "Eat with your family so that nobody may start the pudding before all have finished the soup. Who decides how long dinner takes?"
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Chapter 8 — Masks, Predication, Divergence & Tails
 
 > *"A vector unit cannot take a branch. It can only take both, and then forget one."*
 
@@ -18,31 +18,29 @@ costs in idle lanes, and the safety rules that decide whether the compiler may u
 
 <div class="pool">
 <div class="pool-title">lap 1 · the "if" side (x &gt; 0)</div>
-<div class="lane"><span class="lane-tag">lane 0</span><span class="swimmer" style="--sw:#22d3ee;--x:62%">3</span></div>
+<div class="lane"><span class="lane-tag">lane 0</span><span class="swimmer" style="--sw:var(--c2);--x:62%">3</span></div>
 <div class="lane sit"><span class="lane-tag">lane 1</span><span class="swimmer">-2</span></div>
-<div class="lane"><span class="lane-tag">lane 2</span><span class="swimmer" style="--sw:#22d3ee;--x:62%">4</span></div>
+<div class="lane"><span class="lane-tag">lane 2</span><span class="swimmer" style="--sw:var(--c2);--x:62%">4</span></div>
 <div class="lane sit"><span class="lane-tag">lane 3</span><span class="swimmer">-1</span></div>
 <div class="lane sit"><span class="lane-tag">lane 4</span><span class="swimmer">-8</span></div>
-<div class="lane"><span class="lane-tag">lane 5</span><span class="swimmer" style="--sw:#22d3ee;--x:62%">6</span></div>
+<div class="lane"><span class="lane-tag">lane 5</span><span class="swimmer" style="--sw:var(--c2);--x:62%">6</span></div>
 <div class="lane sit"><span class="lane-tag">lane 6</span><span class="swimmer">-3</span></div>
-<div class="lane"><span class="lane-tag">lane 7</span><span class="swimmer" style="--sw:#22d3ee;--x:62%">.5</span></div>
+<div class="lane"><span class="lane-tag">lane 7</span><span class="swimmer" style="--sw:var(--c2);--x:62%">.5</span></div>
 <div class="pool-foot"><span>4 of 8 lanes swim</span><span>time: one full lap</span></div>
 </div>
 <div class="pool">
 <div class="pool-title">lap 2 · the "else" side</div>
 <div class="lane sit"><span class="lane-tag">lane 0</span><span class="swimmer">3</span></div>
-<div class="lane"><span class="lane-tag">lane 1</span><span class="swimmer" style="--sw:#f472b6;--x:62%">-2</span></div>
+<div class="lane"><span class="lane-tag">lane 1</span><span class="swimmer" style="--sw:var(--c5);--x:62%">-2</span></div>
 <div class="lane sit"><span class="lane-tag">lane 2</span><span class="swimmer">4</span></div>
-<div class="lane"><span class="lane-tag">lane 3</span><span class="swimmer" style="--sw:#f472b6;--x:62%">-1</span></div>
-<div class="lane"><span class="lane-tag">lane 4</span><span class="swimmer" style="--sw:#f472b6;--x:62%">-8</span></div>
+<div class="lane"><span class="lane-tag">lane 3</span><span class="swimmer" style="--sw:var(--c5);--x:62%">-1</span></div>
+<div class="lane"><span class="lane-tag">lane 4</span><span class="swimmer" style="--sw:var(--c5);--x:62%">-8</span></div>
 <div class="lane sit"><span class="lane-tag">lane 5</span><span class="swimmer">6</span></div>
-<div class="lane"><span class="lane-tag">lane 6</span><span class="swimmer" style="--sw:#f472b6;--x:62%">-3</span></div>
+<div class="lane"><span class="lane-tag">lane 6</span><span class="swimmer" style="--sw:var(--c5);--x:62%">-3</span></div>
 <div class="lane sit"><span class="lane-tag">lane 7</span><span class="swimmer">.5</span></div>
 <div class="pool-foot"><span>the other 4 lanes swim</span><span>total: two laps for one lap of work</span></div>
 </div>
 <div class="genre-caption">A branch with a 50/50 split costs two passes at half occupancy. Lane utilisation is 50 %. The same picture describes AVX-512 masking, SVE predication and a diverged GPU warp.</div>
-
----
 
 ## If-conversion: turning control flow into data flow
 
@@ -75,8 +73,6 @@ When the two sides are expensive, for example a cheap common path and a costly r
 can be a loss: every vector pays for the rare path. The lab below shows that the fix is often to
 *skip* a side when no lane in the chunk needs it, which only pays if lanes that need it are clustered.
 
----
-
 ## Why the compiler may refuse: speculation must be safe
 
 Computing the "else" value in a lane that took the "if" side is **speculation**. It is legal only if
@@ -99,8 +95,6 @@ rewritten as two loads and a select) can read out of bounds on lanes where <code
 works until the array ends exactly at a page boundary. Use masked loads or clamp the index.</p>
 </div>
 
----
-
 ## The masking mechanisms, compared
 
 | ISA | Mechanism | Merge or zero inactive lanes | Faults suppressed on inactive lanes | Cost of a masked op |
@@ -111,8 +105,6 @@ works until the array ends exactly at a page boundary. Use masked loads or clamp
 | **SVE / SVE2** | `p0–p15` governing predicates; `whilelt` builds tail predicates | both (`/m`, `/z`) | yes, plus first-faulting loads | usually free |
 | **RISC-V V** | mask in `v0`; `vl` limits the active length | policy bits choose (`ma`/`mu`) | yes | usually free |
 | **GPU SIMT** | per-thread active mask managed by hardware | inactive threads simply do not write | yes | the full instruction slot, per path |
-
----
 
 ## Divergence: the cost depends on the data
 
@@ -149,8 +141,6 @@ know why MoE layers sort and permute tokens before computing anything, and why t
 data-movement step, is a measurable part of their runtime.</p>
 </div>
 
----
-
 ## Compaction: removing idle lanes instead of masking them
 
 Masking keeps idle lanes in place. **Compaction** (stream compaction, filtering) packs the active
@@ -168,8 +158,6 @@ output position) followed by a scatter or permute. That is how GPUs and NumPy do
 `x[x > 0]` is a compare, a count and a compacting copy. Compaction pays when the work after the filter
 is much heavier than the filter itself.
 
----
-
 ## Loops that end at different times
 
 `while (|f(x)| > tol) x = x - f(x)/f'(x);` converges in a different number of iterations per element. A
@@ -186,8 +174,6 @@ vectorize by comparing $V$ elements at once and testing the mask for any set bit
 past the end of the buffer. Implementations read in aligned blocks, which never cross a page boundary
 (the trick inside glibc's `strlen`), or use SVE's first-faulting loads, which stop at the first bad
 page and report how far they got.
-
----
 
 ## Tails: the last partial vector
 
@@ -213,8 +199,6 @@ head dimension of 80, a vocabulary chunk of 1000) are tail-sensitive. Padding in
 multiple of 16, 64 or 128 is often a pure performance decision that looks like a modelling one
 ([Chapter 17](./17_architects_view.md)).
 
----
-
 ## Branchless idioms worth knowing
 
 | Instead of | Write | Maps to |
@@ -229,9 +213,7 @@ multiple of 16, 64 or 128 is often a pure performance decision that looks like a
 In NumPy and PyTorch the same idioms are `np.where`, `np.clip`, `np.abs`, boolean masks multiplied in,
 and `torch.where`. The rule is identical: both sides are computed for every element.
 
----
-
-## Key Takeaways
+## Key takeaways
 
 - SIMD hardware handles a branch by computing both sides and selecting per lane; the cost is the sum of both paths, independent of the data.
 - Speculation must be safe: memory faults need masked loads, and floating-point exception semantics are why gcc vectorized leaky ReLU (15.6×) for AVX-512 masking but not for AVX2.
@@ -240,7 +222,7 @@ and `torch.where`. The rule is identical: both sides are computed for every elem
 - Tails cost up to $V-1$ extra instructions; masked tails, padding, overlapping vectors and VLA `vsetvl` remove most of it.
 - Many dimensions padded to multiples of 16, 64 or 128 in ML models are tail-handling decisions in disguise.
 
-## Check Yourself
+## Check yourself
 
 <details class="check"><summary>Why might a branchy scalar loop beat its if-converted vector version?</summary>
 If one side is very expensive and rarely taken, and the branch is predictable, the scalar loop almost never pays for the expensive side, while every vector chunk that contains even one lane needing it pays for it in full. Skipping a side when its mask is empty helps only if the rare lanes are clustered.
@@ -262,13 +244,9 @@ The overlapping-last-vector strategy: it re-processes some elements, and an accu
 
 | Source | Authors / Org, Year | Link | What this chapter takes from it |
 |--------|--------------------|------|--------------------------------|
-| Conversion of control dependence to data dependence | Allen, Kennedy, Porterfield & Warren, POPL 1983 | doi:10.1145/567067.567085 | If-conversion |
-| Intel AVX-512 instruction set reference (masking, `vcompressps`) | Intel SDM Vol. 2, 2024 | intel.com/sdm | Opmask merge/zero semantics, compress, fault suppression |
-| The ARM Scalable Vector Extension | Stephens et al., IEEE Micro 2017 | doi:10.1109/MM.2017.35 | Governing predicates, `whilelt`, first-faulting loads |
-| Megakernels Considered Harmful: Wavefront Path Tracing on GPUs | Laine, Karras & Aila, HPG 2013 | doi:10.1145/2492045.2492060 | Sorting work by branch to reduce divergence |
-| GCC Optimize Options (`-ftrapping-math`) | GNU | gcc.gnu.org/onlinedocs | Why speculation of FP operations is restricted |
+| Conversion of control dependence to data dependence | Allen, Kennedy, Porterfield & Warren, POPL 1983 | [doi:10.1145/567067.567085](https://doi.org/10.1145/567067.567085) | If-conversion |
+| Intel AVX-512 instruction set reference (masking, `vcompressps`) | Intel SDM Vol. 2, 2024 | [intel.com/sdm](https://intel.com/sdm) | Opmask merge/zero semantics, compress, fault suppression |
+| The ARM Scalable Vector Extension | Stephens et al., IEEE Micro 2017 | [doi:10.1109/MM.2017.35](https://doi.org/10.1109/MM.2017.35) | Governing predicates, `whilelt`, first-faulting loads |
+| Megakernels Considered Harmful: Wavefront Path Tracing on GPUs | Laine, Karras & Aila, HPG 2013 | [doi:10.1145/2492045.2492060](https://doi.org/10.1145/2492045.2492060) | Sorting work by branch to reduce divergence |
+| GCC Optimize Options (`-ftrapping-math`) | GNU | [gcc.gnu.org/onlinedocs](https://gcc.gnu.org/onlinedocs) | Why speculation of FP operations is restricted |
 | This book's measurements | `tools/measurements/results.json`, `remarks.txt` | [repo](https://github.com/divine-benevolence/vectorization/tree/main/tools/measurements) | leaky ReLU across targets; gcc "control flow in loop" remark |
-
----
-
-**Next:** [Chapter 9 — Is It Worth It? Roofline, Amdahl & Real Ceilings](./09_profitability.md) — legal and possible; now, will it pay?

@@ -1,133 +1,168 @@
 ---
-title: "Interactive Labs"
+title: The lab bench
+dek: "All the labs of the guide on one page. Turn something, and see what happens."
+bodyclass: no-terms
+scripts: [/assets/js/blades.js]
 ---
 
-[← Back to Table of Contents](./README.md)
+The arithmetic behind the labs is tested by `tools/test_core.js`, and nine of them mirror a tested function in [`code/vzlab`](https://github.com/divine-benevolence/vectorization/tree/main/code/vzlab). Where a lab simplifies something, it says so.
 
-# Interactive Labs
+## Why bother
 
-> *"Move the slider until the number surprises you. That is where the understanding is."*
+<div class="lab" data-lab="pays"></div>
 
-Ten small browser labs, one per idea that is easier to feel than to read. They run entirely in your
-browser (`assets/js/vz.js`, no dependencies), and each mirrors a tested function in
-[`code/vzlab`](https://github.com/divine-benevolence/vectorization/tree/main/code/vzlab), so the numbers on this page
-and in the tests agree. On the raw GitHub view the labs do not run; open the published site instead.
+<p class="go-to"><a href="./00_why_vectorization.html">One order, many numbers</a></p>
 
----
+<div class="lab" data-lab="six"></div>
 
-## 1. Scalar vs SIMD — who processes which element
+<p class="go-to"><a href="./01_grand_overview.html">The whole subject on one page</a></p>
 
-Step through an array of $n$ elements with $V$ lanes and three tail strategies: scalar epilogue, masked
-last vector, or padding. The readout counts instructions and lane utilisation.
-**Try:** $n = 27$, $V = 16$: the tail is most of the work. Switch to "masked" and watch 11 scalar instructions become one.
+<div class="lab" data-lab="species"></div>
+
+<p class="go-to"><a href="./02_domains.html">Ten kinds of loop</a></p>
+
+## How a crew rows
+
+<div class="lab" data-lab="cut"></div>
+
+<p class="go-to"><a href="./03_lanes_and_registers.html">A boat of 512 bits</a></p>
+
+<div class="lab" data-lab="swaps"></div>
+
+<p class="go-to"><a href="./03_lanes_and_registers.html">A boat of 512 bits</a></p>
 
 <div class="lab" data-lab="lanes"></div>
 
-Chapters: [3 — Lanes & Registers](./03_lanes_and_registers.md), [8 — Masks, Divergence & Tails](./08_control_flow.md). Mirrors `vzlab.perfmodel.tail_cost`.
+<p class="go-to"><a href="./03_lanes_and_registers.html">A boat of 512 bits</a></p>
 
----
+<div class="lab" data-lab="skew"></div>
 
-## 2. Dependence distance — may these iterations share a vector?
+<p class="go-to"><a href="./04_seeing_vectors.html">Seven drawings</a></p>
 
-Move the read offset $R$ and the write offset $W$ of `a[i+W] = 0.5*a[i+R] + b[i]`. Red arrows are flow
-dependences that land inside one vector chunk: those break. The lab checks the rule $d \le 0$ or $d \ge V$
-against a brute-force scalar-versus-chunked simulation.
-**Try:** $R = 0$, $W = 8$ with $V = 8$ (legal), then $V = 16$ (illegal).
+<div class="lab" data-lab="piano"></div>
+
+<p class="go-to"><a href="./04_seeing_vectors.html">Seven drawings</a></p>
+
+<div class="lab" data-lab="years"></div>
+
+<p class="go-to"><a href="./05_history.html">Fifty years of wider boats</a></p>
+
+## May I, and should I?
 
 <div class="lab" data-lab="deps"></div>
 
-Chapter: [6 — Dependences & Aliasing](./06_dependences.md). Mirrors `vzlab.deps`.
-
----
-
-## 3. Stride, layout and the bytes you actually move
-
-Choose CPU cache lines or a GPU warp's 32-byte sectors, a stride or an AoS/SoA layout, and an element size.
-The lab colours the bytes you use and the bytes that came along anyway.
-**Try:** stride 16 with 4-byte elements on the CPU (6.25 % useful), then the GPU warp at stride 1 (4 sectors).
-
-<div class="lab" data-lab="stride"></div>
-
-Chapters: [7 — Memory Is the Real Vector](./07_memory_layout.md), [15 — GPUs](./15_gpus_simt.md). Mirrors `vzlab.memory`.
-
----
-
-## 4. Masks and divergence
-
-128 elements, a condition true with probability $p$, $V$ lanes per chunk. Each chunk runs the "if" side if any
-lane needs it and the "else" side if any lane needs it.
-**Try:** $p = 0.5$, random order (≈ 50 % utilisation), then *sorted by condition* (≈ 100 %).
-
-<div class="lab" data-lab="mask"></div>
-
-Chapter: [8 — Masks, Divergence & Tails](./08_control_flow.md). Mirrors `vzlab.perfmodel.branch_utilization`.
-
----
-
-## 5. Roofline with vector roofs
-
-The measured roofs of one Xeon core (scalar 12.9 → AVX-512 185.8 GFLOP/s) and its measured bandwidth per
-memory level. Pick a kernel or drag its arithmetic intensity, and pick where its data lives.
-**Try:** saxpy from DRAM (AVX-512 gains nothing over scalar at the roof), then from L1 (4×).
-
-<div class="lab" data-lab="roofline"></div>
-
-Chapter: [9 — Is It Worth It?](./09_profitability.md). Mirrors `vzlab.perfmodel.roofline`.
-
----
-
-## 6. Amdahl and the vector fraction
-
-The vectorizable fraction $f$, the lane count $V$ and a lane efficiency that folds in tails, masks and stalls.
-**Try:** $f = 0.9$: no width beats 10×. Then lower the lane efficiency to 0.3.
-
-<div class="lab" data-lab="amdahl"></div>
-
-Chapter: [9 — Is It Worth It?](./09_profitability.md). Mirrors `vzlab.perfmodel.amdahl`.
-
----
-
-## 7. Same numbers, different order, different answer
-
-Sum the same float32 numbers sequentially, with $V$ lane accumulators plus a tree, pairwise, and with Kahan
-compensation. Bars show the error in ulps of the exact sum.
-**Try:** the alternating ±10⁸ data: order decides whether the small values survive at all.
+<p class="go-to"><a href="./06_dependences.html">May I change the order?</a></p>
 
 <div class="lab" data-lab="reduce"></div>
 
-Chapter: [6 — Dependences & Aliasing](./06_dependences.md). Mirrors `vzlab.reduce`.
+<p class="go-to"><a href="./06_dependences.html">May I change the order?</a></p>
 
----
+<div class="lab" data-lab="stride"></div>
 
-## 8. Broadcasting
+<p class="go-to"><a href="./07_memory_layout.html">Getting the numbers on board</a></p>
 
-Type two shapes. The lab right-aligns them, marks which operand is stretched along which axis (a stride-0
-view), and draws small 2-D cases as spreadsheets with ghost cells.
-**Try:** `(4, 1)` and `(3,)`; then `(3, 4)` and `(3,)` for the classic error.
+<div class="lab" data-lab="fields"></div>
+
+<p class="go-to"><a href="./07_memory_layout.html">Getting the numbers on board</a></p>
+
+<div class="lab" data-lab="mask"></div>
+
+<p class="go-to"><a href="./08_control_flow.html">When not everybody has to row</a></p>
+
+<div class="lab" data-lab="roofline"></div>
+
+<p class="go-to"><a href="./09_profitability.html">Is it worth it?</a></p>
+
+<div class="lab" data-lab="amdahl"></div>
+
+<p class="go-to"><a href="./09_profitability.html">Is it worth it?</a></p>
+
+## Ways to do it
+
+<div class="lab" data-lab="rounds"></div>
+
+<p class="go-to"><a href="./10_technique_catalogue.html">Forty-four tricks</a></p>
+
+<div class="lab" data-lab="loads"></div>
+
+<p class="go-to"><a href="./11_array_programming.html">One call for a million numbers</a></p>
 
 <div class="lab" data-lab="broadcast"></div>
 
-Chapter: [11 — Array Programming](./11_array_programming.md). Mirrors `vzlab.broadcast`.
+<p class="go-to"><a href="./11_array_programming.html">One call for a million numbers</a></p>
 
----
+<div class="lab" data-lab="axes"></div>
 
-## 9. A systolic array, one clock at a time
+<p class="go-to"><a href="./12_vmap.html">Write it for one, run it for all</a></p>
 
-An output-stationary $R \times R$ array multiplies small integer matrices. Watch the skewed operands meet,
-count fill and drain clocks, and confirm the result equals $A \cdot B$.
-**Try:** $4 \times 4$ with $K = 3$ (utilisation under 40 %), then $K = 6$.
+<div class="lab" data-lab="sayno"></div>
+
+<p class="go-to"><a href="./13_auto_vectorization.html">Asking the compiler</a></p>
+
+<div class="lab" data-lab="strip"></div>
+
+<p class="go-to"><a href="./14_explicit_simd.html">Writing it by hand</a></p>
+
+## Bigger boats
+
+<div class="lab" data-lab="waves"></div>
+
+<p class="go-to"><a href="./15_gpus_simt.html">A graphics card is a fleet</a></p>
+
+<div class="lab" data-lab="square"></div>
+
+<p class="go-to"><a href="./16_matrix_engines.html">From a row to a square</a></p>
 
 <div class="lab" data-lab="systolic"></div>
 
-Chapter: [16 — Matrix Engines](./16_matrix_engines.md). Mirrors `vzlab.systolic`.
+<p class="go-to"><a href="./16_matrix_engines.html">From a row to a square</a></p>
 
----
+<div class="lab" data-lab="small"></div>
 
-## 10. The Vector ISA Atlas
+<p class="go-to"><a href="./17_architects_view.html">If you were building the chip</a></p>
 
-Every instruction set and matrix engine in the book on one chart, with a filterable table. It has its own page:
-[Vector ISA Atlas](./atlas.md).
+## In real models
 
-<div class="lab" data-lab="atlas"></div>
+<div class="lab" data-lab="powers"></div>
 
-Chapters: [5 — Cray-1 to Tensor Cores](./05_history.md), [17 — The Architect's View](./17_architects_view.md), [Appendix D](./appendix_d_hardware_matrix.md).
+<p class="go-to"><a href="./18_ml_kernels.html">Inside a language model</a></p>
+
+<div class="lab" data-lab="block"></div>
+
+<p class="go-to"><a href="./18_ml_kernels.html">Inside a language model</a></p>
+
+<div class="lab" data-lab="riders"></div>
+
+<p class="go-to"><a href="./19_batching_systems.html">A thousand people in one boat</a></p>
+
+<div class="lab" data-lab="pack"></div>
+
+<p class="go-to"><a href="./19_batching_systems.html">A thousand people in one boat</a></p>
+
+## Your turn
+
+<div class="lab" data-lab="rungs"></div>
+
+<p class="go-to"><a href="./20_handson_ladder.html">One problem, eight tries</a></p>
+
+<div class="lab" data-lab="triage"></div>
+
+<p class="go-to"><a href="./21_debugging_playbook.html">What went wrong?</a></p>
+
+<div class="lab" data-lab="next"></div>
+
+<p class="go-to"><a href="./23_where_next.html">Where to row from here</a></p>
+
+## Appendices
+
+<div class="lab" data-lab="formula"></div>
+
+<p class="go-to"><a href="./appendix_b_math.html">Every formula, checked</a></p>
+
+<div class="lab" data-lab="which"></div>
+
+<p class="go-to"><a href="./appendix_c_technique_index.html">Forty-four tricks in one table</a></p>
+
+<div class="lab" data-lab="compare"></div>
+
+<p class="go-to"><a href="./appendix_d_hardware_matrix.html">What each chip can do</a></p>

@@ -1,0 +1,46 @@
+# The Boathouse: what each trick does (w) and what its blade shows (s), in plain words.
+# The rest (when legal, when it pays, how it breaks) comes from appendix_c_technique_index.md, joined by tools/build_data.py.
+Sm: { w: "Cut a long loop into pieces as wide as the vector, and see to what is left over.", s: "Four full bands, and a short one for the rest." }
+Lv: { w: "Let neighbouring turns of the innermost loop go together.", s: "One row of the grid, taken in one stroke." }
+Ov: { w: "Let turns of the outer loop go together, and leave the inner loop as it is.", s: "One column of the grid instead of one row." }
+Ma: { w: "Keep several sums going at once, so that none has to wait for the one before.", s: "Four streams that meet only at the end." }
+Ix: { w: "Swap two loops, so that the inner one walks along memory and does not jump.", s: "Lying stripes on one side, standing ones on the other." }
+Fs: { w: "Do two passes over the data in one, so that it is fetched once.", s: "Two lines become one." }
+Fi: { w: "Split a loop in two, so that the part that can go wide is free of the part that cannot.", s: "One line becomes two." }
+Tl: { w: "Work through a big grid in small squares that fit into the cache.", s: "Tiles, and the one you are working on." }
+Sk: { w: "Go through a grid along its diagonals, where nobody waits for anybody.", s: "Slanting stripes. Everything in one stripe can be done together." }
+Pe: { w: "Do the first few on their own, so that the main loop starts at a tidy address.", s: "A thin strip on top, and then the whole block." }
+Uj: { w: "Do several outer turns side by side inside the inner loop, to use what is already in the registers.", s: "Two combs, pushed into each other." }
+Sa: { w: "Keep all the x together, all the y together, all the z together.", s: "Mixed stripes above, sorted ones below." }
+Ab: { w: "Keep them together, but only in blocks as wide as the vector.", s: "Sorted in small blocks, one after another." }
+Pd: { w: "Fill the last vector up with harmless numbers.", s: "Lines of different length, filled up to the edge." }
+Al: { w: "Begin the data at an address the machine likes.", s: "Everything starts at the same line." }
+Tr: { w: "Turn a small square of numbers on its corner without leaving the registers.", s: "What was above the diagonal comes to lie below it." }
+Pk: { w: "Copy the data into exactly the order in which it will be read.", s: "One path through all of it, without a jump." }
+If: { w: "Work out both answers and pick one, so that there is no jump in the program.", s: "Two halves, and a line of choices between them." }
+Mk: { w: "Everybody rows, but only some of the results are kept.", s: "Some seats are filled and some are empty." }
+Cp: { w: "Throw out the empty seats and let the others move up.", s: "Scattered above, close together below." }
+Bn: { w: "Sort the work first, so that everybody in one boat takes the same branch.", s: "Rounds to one side, squares to the other." }
+Ff: { w: "Read ahead as far as you are allowed, and be told how far that was.", s: "Reading goes on until it meets the wall." }
+Rd: { w: "Every lane adds up its own share, and the lanes are added at the very end.", s: "Four columns, each with its own sum." }
+Ht: { w: "Add the lanes in pairs, then the pairs in pairs.", s: "Eight become four, two, one." }
+Sc: { w: "Work out all the running totals at once, in a few rounds.", s: "Every step is the sum of all before it." }
+Hg: { w: "Give each lane its own set of buckets, and pour them together later.", s: "Small sets of buckets above, the big one below." }
+Cd: { w: "Ask first whether two lanes want to write to the same place.", s: "Two arrows, one box." }
+Bc: { w: "Copy one number into every lane.", s: "One above, five below." }
+Sh: { w: "Let the numbers change seats inside the boat.", s: "Four lines that cross." }
+Ga: { w: "Collect numbers from many places into one vector, or spread them out again.", s: "Dots from everywhere, one tidy row." }
+Lu: { w: "Look up sixteen small answers at once, in a table that lives in a register.", s: "A small table, and one answer taken out of it." }
+Il: { w: "Zip two streams into one, or take them apart.", s: "Teeth from the left, teeth from the right, in turn." }
+Bt: { w: "Take several customers at once, because they all need the same data.", s: "Several sheets on one pile." }
+Vm: { w: "Write the function for one example, and let the library write it for a whole batch.", s: "One small box, with bigger ones around it." }
+Xi: { w: "When one problem will not go wide, solve many of them side by side.", s: "Four chains, one per lane, in step." }
+Sw: { w: "Use an ordinary 64-bit number as if it were eight little ones.", s: "One wide word, cut into bits." }
+Mm: { w: "Let one order multiply a whole tile of a matrix.", s: "One column, one row, and the square they make." }
+Sy: { w: "Let numbers flow through a grid of small multipliers, handed from neighbour to neighbour.", s: "A wave that runs from corner to corner." }
+Wd: { w: "Multiply small numbers and add the results in fours into a bigger one.", s: "Four small boxes above each big one." }
+Lp: { w: "Use smaller numbers, so that more of them fit in the boat.", s: "One seat, two seats, four seats in the same length." }
+Rf: { w: "Rewrite the formula until most of it is a matrix product.", s: "A round thing that turns into a grid." }
+"On": { w: "Keep a small state up to date as the data goes by, and pass over it only once.", s: "A stream, and one small notebook beside it." }
+Px: { w: "Replace a difficult function by a short sum of powers.", s: "A curve, and the dots that follow it closely." }
+Sn: { w: "Sort with a fixed plan of comparisons that never looks at the data to decide.", s: "Wires, and the places where two are compared." }

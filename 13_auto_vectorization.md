@@ -1,10 +1,10 @@
 ---
-title: "Chapter 13 — Compiler Auto-Vectorization"
+title: "Asking the compiler"
+tease: "it says no, and it says why"
+dek: "The program that translates your code would love to do this work for you. When it refuses, it writes down the reason. Read it."
+ten: "Imagine a very careful helper. You say: do these all at once, please. The helper looks at the list, and if anything might go wrong, does them one by one instead. The helper will not come and tell you. But there is a little note on the fridge that says why. Most people never read the note. It is often one small thing."
+try: "Give somebody exact directions through your home, with their eyes shut, and let them refuse every step that is not clear. How often do they stop, and what did you have to add?"
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Chapter 13 — Compiler Auto-Vectorization
 
 > *"The vectorizer is the most conservative engineer on your team: it will only make a change it can prove is safe, and it writes down every reason it said no."*
 
@@ -20,16 +20,14 @@ pragmas, `restrict` and code shape.
 <div class="manual">
 <div class="manual-head"><b>LÖÖPVEKT</b><span>loop vectorizer · 6 steps · no user-serviceable parts inside</span></div>
 <div class="manual-steps">
-<div class="mstep"><div class="mstep-n">1</div><svg viewBox="0 0 200 90"><g stroke="#111" fill="none" stroke-width="1.5"><circle cx="40" cy="45" r="22"/><path d="M58 60 L78 78"/><rect x="110" y="25" width="70" height="40"/><path d="M118 45 H172"/></g><text x="145" y="18" font-size="9" text-anchor="middle">for (i…) {…}</text></svg><div class="mstep-cap"><b>Recognise</b> a countable innermost loop: one entry, one exit, a trip count computable on entry.</div></div>
-<div class="mstep warn"><div class="mstep-n">2</div><svg viewBox="0 0 200 90"><g stroke="#111" fill="none" stroke-width="1.5"><circle cx="30" cy="45" r="6"/><circle cx="70" cy="45" r="6"/><circle cx="110" cy="45" r="6"/><circle cx="150" cy="45" r="6"/><path d="M36 40 Q50 22 64 40" stroke="#c00" stroke-width="2"/><path d="M76 40 Q90 22 104 40" stroke="#c00" stroke-width="2"/></g><text x="100" y="80" font-size="9" text-anchor="middle">dependences? aliasing? fp order?</text></svg><div class="mstep-cap"><b>Prove legality</b>: no dependence with 0 &lt; d &lt; V, reductions recognised, no unsafe calls (Chapter 6).</div></div>
-<div class="mstep"><div class="mstep-n">3</div><svg viewBox="0 0 200 90"><g stroke="#111" fill="none" stroke-width="1.5"><rect x="20" y="30" width="30" height="30"/><rect x="60" y="30" width="45" height="30"/><rect x="115" y="30" width="65" height="30"/></g><text x="35" y="75" font-size="9" text-anchor="middle">VF 4</text><text x="82" y="75" font-size="9" text-anchor="middle">VF 8</text><text x="147" y="75" font-size="9" text-anchor="middle">VF 16 ✓</text></svg><div class="mstep-cap"><b>Cost model</b>: estimate cycles per element for each vector factor (VF) and interleave count; keep the cheapest, or keep scalar.</div></div>
-<div class="mstep"><div class="mstep-n">4</div><svg viewBox="0 0 200 90"><g stroke="#111" fill="none" stroke-width="1.5"><path d="M20 45 H60"/><path d="M60 45 L90 25 H180"/><path d="M60 45 L90 65 H180"/></g><text x="135" y="20" font-size="9" text-anchor="middle">no overlap → vector</text><text x="135" y="80" font-size="9" text-anchor="middle">overlap → scalar</text></svg><div class="mstep-cap"><b>Version</b> the loop when legality depends on run-time facts: emit an overlap check and keep both copies.</div></div>
-<div class="mstep"><div class="mstep-n">5</div><svg viewBox="0 0 200 90"><g stroke="#111" fill="none" stroke-width="1.5"><rect x="10" y="30" width="40" height="28"/><rect x="52" y="30" width="40" height="28"/><rect x="94" y="30" width="40" height="28"/><rect x="136" y="30" width="12" height="28" stroke-dasharray="3 2"/><rect x="150" y="30" width="12" height="28" stroke-dasharray="3 2"/></g><text x="100" y="78" font-size="9" text-anchor="middle">widen body · keep a tail</text></svg><div class="mstep-cap"><b>Widen</b>: replace each instruction by its vector form, add a scalar or masked epilogue for n mod VF.</div></div>
-<div class="mstep"><div class="mstep-n">6</div><svg viewBox="0 0 200 90"><g stroke="#111" fill="none" stroke-width="1.5"><rect x="20" y="15" width="160" height="14"/><rect x="20" y="33" width="160" height="14"/><rect x="20" y="51" width="160" height="14"/><rect x="20" y="69" width="160" height="14"/></g><text x="100" y="26" font-size="9" text-anchor="middle">acc0</text><text x="100" y="44" font-size="9" text-anchor="middle">acc1</text><text x="100" y="62" font-size="9" text-anchor="middle">acc2</text><text x="100" y="80" font-size="9" text-anchor="middle">acc3</text></svg><div class="mstep-cap"><b>Interleave</b> (unroll) the vector body to hide latency: clang's "interleaved count: 4" is four accumulators.</div></div>
+<div class="mstep"><div class="mstep-n">1</div><svg viewBox="0 0 200 90"><g stroke="var(--ink)" fill="none" stroke-width="1.5"><circle cx="40" cy="45" r="22"/><path d="M58 60 L78 78"/><rect x="110" y="25" width="70" height="40"/><path d="M118 45 H172"/></g><text x="145" y="18" font-size="9" text-anchor="middle">for (i…) {…}</text></svg><div class="mstep-cap"><b>Recognise</b> a countable innermost loop: one entry, one exit, a trip count computable on entry.</div></div>
+<div class="mstep warn"><div class="mstep-n">2</div><svg viewBox="0 0 200 90"><g stroke="var(--ink)" fill="none" stroke-width="1.5"><circle cx="30" cy="45" r="6"/><circle cx="70" cy="45" r="6"/><circle cx="110" cy="45" r="6"/><circle cx="150" cy="45" r="6"/><path d="M36 40 Q50 22 64 40" stroke="var(--c5)" stroke-width="2"/><path d="M76 40 Q90 22 104 40" stroke="var(--c5)" stroke-width="2"/></g><text x="100" y="80" font-size="9" text-anchor="middle">dependences? aliasing? fp order?</text></svg><div class="mstep-cap"><b>Prove legality</b>: no dependence with 0 &lt; d &lt; V, reductions recognised, no unsafe calls (Chapter 6).</div></div>
+<div class="mstep"><div class="mstep-n">3</div><svg viewBox="0 0 200 90"><g stroke="var(--ink)" fill="none" stroke-width="1.5"><rect x="20" y="30" width="30" height="30"/><rect x="60" y="30" width="45" height="30"/><rect x="115" y="30" width="65" height="30"/></g><text x="35" y="75" font-size="9" text-anchor="middle">VF 4</text><text x="82" y="75" font-size="9" text-anchor="middle">VF 8</text><text x="147" y="75" font-size="9" text-anchor="middle">VF 16 ✓</text></svg><div class="mstep-cap"><b>Cost model</b>: estimate cycles per element for each vector factor (VF) and interleave count; keep the cheapest, or keep scalar.</div></div>
+<div class="mstep"><div class="mstep-n">4</div><svg viewBox="0 0 200 90"><g stroke="var(--ink)" fill="none" stroke-width="1.5"><path d="M20 45 H60"/><path d="M60 45 L90 25 H180"/><path d="M60 45 L90 65 H180"/></g><text x="135" y="20" font-size="9" text-anchor="middle">no overlap → vector</text><text x="135" y="80" font-size="9" text-anchor="middle">overlap → scalar</text></svg><div class="mstep-cap"><b>Version</b> the loop when legality depends on run-time facts: emit an overlap check and keep both copies.</div></div>
+<div class="mstep"><div class="mstep-n">5</div><svg viewBox="0 0 200 90"><g stroke="var(--ink)" fill="none" stroke-width="1.5"><rect x="10" y="30" width="40" height="28"/><rect x="52" y="30" width="40" height="28"/><rect x="94" y="30" width="40" height="28"/><rect x="136" y="30" width="12" height="28" stroke-dasharray="3 2"/><rect x="150" y="30" width="12" height="28" stroke-dasharray="3 2"/></g><text x="100" y="78" font-size="9" text-anchor="middle">widen body · keep a tail</text></svg><div class="mstep-cap"><b>Widen</b>: replace each instruction by its vector form, add a scalar or masked epilogue for n mod VF.</div></div>
+<div class="mstep"><div class="mstep-n">6</div><svg viewBox="0 0 200 90"><g stroke="var(--ink)" fill="none" stroke-width="1.5"><rect x="20" y="15" width="160" height="14"/><rect x="20" y="33" width="160" height="14"/><rect x="20" y="51" width="160" height="14"/><rect x="20" y="69" width="160" height="14"/></g><text x="100" y="26" font-size="9" text-anchor="middle">acc0</text><text x="100" y="44" font-size="9" text-anchor="middle">acc1</text><text x="100" y="62" font-size="9" text-anchor="middle">acc2</text><text x="100" y="80" font-size="9" text-anchor="middle">acc3</text></svg><div class="mstep-cap"><b>Interleave</b> (unroll) the vector body to hide latency: clang's "interleaved count: 4" is four accumulators.</div></div>
 </div>
 </div>
-
----
 
 ## Two vectorizers
 
@@ -44,8 +42,6 @@ pragmas, `restrict` and code shape.
 The SLP vectorizer is why the "scalar" peak kernel in Chapter 9 had to opt out of it: gcc packed its
 12 independent scalar accumulators into vectors on its own. For an ordinary loop, the loop vectorizer
 does the work and SLP mops up.
-
----
 
 ## Reading the remarks
 
@@ -110,8 +106,6 @@ Four things to notice:
 4. **"interleaved count: 4"** means four independent copies of the vector body, which is the
    multiple-accumulator technique applied automatically. VF × IC = 32 elements per iteration.
 
----
-
 ## Remark → cause → fix
 
 | Remark (gcc / clang wording) | Cause | Chapter | Fix |
@@ -126,13 +120,13 @@ Four things to notice:
 | "loop control flow is not understood" | `break`, `goto`, unknown trip count | 8 | restructure as a counted loop; compute the trip count first |
 | "the cost-model indicates that vectorization is not beneficial" | the cost model expects no gain | 9 | check the roofline; maybe it is right; otherwise `#pragma clang loop vectorize(enable)` |
 
----
+<div class="lab" data-lab="sayno"></div>
 
 ## What it achieved: one heatmap
 
 The speedup over scalar for six kernels at five compile targets, measured with data in L1:
 
-<div class="fig"><img src="./assets/images/width_heatmap.svg" alt="Heatmap of speedup over scalar: saxpy 3.7x SSE2, 6.3x AVX2, 9.0x AVX-512; leaky ReLU only vectorized with AVX-512 at 15.6x; AoS particle step 0.5x with AVX2; dot product 0.5x with AVX-512 strict and 8.0x with fast-math; prefix sum 1.0x everywhere"></div>
+<div class="fig"><div role="img" aria-label="Heatmap of speedup over scalar: saxpy 3.7x SSE2, 6.3x AVX2, 9.0x AVX-512; leaky ReLU only vectorized with AVX-512 at 15.6x; AoS particle step 0.5x with AVX2; dot product 0.5x with AVX-512 strict and 8.0x with fast-math; prefix sum 1.0x everywhere">{% include figs/width_heatmap.svg %}</div></div>
 
 Each red or grey cell traces to a remark above. The AVX-512 strict `dot` is the clearest lesson in the
 book about trusting "loop vectorized". Here is the inner loop gcc produced (from `remarks.txt`):
@@ -157,8 +151,6 @@ jne       .L115                        <span class="pin">4</span></code></pre>
 </ol>
 </div>
 
----
-
 ## Levers when the vectorizer says no
 
 | Lever | Scope | Example | Risk |
@@ -179,8 +171,6 @@ with every compiler and survives refactoring. Prefer shape. Use pragmas to state
 prove (no aliasing, a reduction is OK to reorder), and leave a comment saying why it is true. Then add a
 test or CI check that fails if the remark disappears, because vectorization regressions are silent.</p>
 </div>
-
----
 
 ## Code shapes vectorizers like
 
@@ -208,8 +198,6 @@ How many of your hot loops would change if you compiled with <code>-march=x86-64
 PyTorch already contain multiple versions and pick one at run time; does your own C++ extension?</p>
 </div>
 
----
-
 ## Beyond C: vectorizers in ML compilers
 
 The same steps (recognise, prove, cost, version, widen, interleave) appear in every ML compiler, at a
@@ -227,9 +215,7 @@ Halide's split between *algorithm* (what to compute) and *schedule* (how: tile, 
 is the cleanest statement of this book's six questions: the algorithm answers question 1, and the schedule
 answers questions 3–6.
 
----
-
-## Key Takeaways
+## Key takeaways
 
 - Compilers have a loop vectorizer (iterations → lanes) and an SLP vectorizer (independent statements → lanes); both work in six steps: recognise, prove, cost, version, widen, interleave.
 - Every refusal has a printed reason; read `-Rpass*` (clang) or `-fopt-info-vec*` (gcc) before rewriting anything.
@@ -238,7 +224,7 @@ answers questions 3–6.
 - Prefer code shape (counted loops, local accumulators, `restrict`, no calls, SoA) over pragmas and flags; guard important loops against silent regressions.
 - ML compilers (XLA, Inductor, Triton, MLIR, Halide/TVM) repeat the same steps, often generating explicit SIMD instead of relying on LLVM.
 
-## Check Yourself
+## Check yourself
 
 <details class="check"><summary>clang reports "vectorization width: 8, interleaved count: 4" for a float loop on an AVX-512 machine. How many elements per iteration, and why not 16-wide?</summary>
 8 × 4 = 32 elements per iteration, in four 256-bit vectors. The default preferred vector width on that target is 256 bits; pass <code>-mprefer-vector-width=512</code> to allow 16-wide vectors.
@@ -256,15 +242,11 @@ Vectorization depends on fragile facts: a new pointer argument, a function call,
 
 | Source | Authors / Org, Year | Link | What this chapter takes from it |
 |--------|--------------------|------|--------------------------------|
-| Auto-Vectorization in LLVM | LLVM Project | llvm.org/docs/Vectorizers.html | Loop and SLP vectorizers, remarks, pragmas, cost model |
-| Auto-vectorization in GCC | GCC Project | gcc.gnu.org/projects/tree-ssa/vectorization.html | GCC's vectorizer and `-fopt-info` |
-| Exploiting Superword Level Parallelism with Multimedia Instruction Sets | Larsen & Amarasinghe, PLDI 2000 | doi:10.1145/349299.349320 | SLP vectorization |
+| Auto-Vectorization in LLVM | LLVM Project | [llvm.org/docs/Vectorizers.html](https://llvm.org/docs/Vectorizers.html) | Loop and SLP vectorizers, remarks, pragmas, cost model |
+| Auto-vectorization in GCC | GCC Project | [gcc.gnu.org/projects/tree-ssa/vectorization.html](https://gcc.gnu.org/projects/tree-ssa/vectorization.html) | GCC's vectorizer and `-fopt-info` |
+| Exploiting Superword Level Parallelism with Multimedia Instruction Sets | Larsen & Amarasinghe, PLDI 2000 | [doi:10.1145/349299.349320](https://doi.org/10.1145/349299.349320) | SLP vectorization |
 | Optimizing Compilers for Modern Architectures | Allen & Kennedy, 2001 | Morgan Kaufmann | Loop vectorization theory |
-| OpenMP 5.2 specification — SIMD directives | OpenMP ARB, 2021 | openmp.org | `omp simd`, `reduction`, `declare simd` |
-| Halide: A Language and Compiler for Optimizing Parallelism, Locality, and Recomputation | Ragan-Kelley et al., PLDI 2013 | doi:10.1145/2491956.2462176 | Algorithm/schedule separation |
-| MLIR `vector` dialect documentation | LLVM / MLIR | mlir.llvm.org/docs/Dialects/Vector | Target-independent vector IR |
+| OpenMP 5.2 specification — SIMD directives | OpenMP ARB, 2021 | [openmp.org](https://openmp.org) | `omp simd`, `reduction`, `declare simd` |
+| Halide: A Language and Compiler for Optimizing Parallelism, Locality, and Recomputation | Ragan-Kelley et al., PLDI 2013 | [doi:10.1145/2491956.2462176](https://doi.org/10.1145/2491956.2462176) | Algorithm/schedule separation |
+| MLIR `vector` dialect documentation | LLVM / MLIR | [mlir.llvm.org/docs/Dialects/Vector](https://mlir.llvm.org/docs/Dialects/Vector) | Target-independent vector IR |
 | This book's measurements | `tools/measurements/remarks.txt`, `results.json` | [repo](https://github.com/divine-benevolence/vectorization/tree/main/tools/measurements) | Remarks, heatmap, dot assembly |
-
----
-
-**Next:** [Chapter 14 — Explicit SIMD: Intrinsics, Libraries & SPMD](./14_explicit_simd.md) — when you take the wheel from the compiler.

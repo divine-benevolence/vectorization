@@ -1,20 +1,21 @@
 ---
-title: "Appendix C — Technique Index"
+title: "Forty-four tricks in one table"
+tease: "when it is allowed, when it pays, how it breaks"
+dek: "The table behind the Boathouse. One line for each trick, and every line says how it goes wrong."
+ten: "This is a long list of tricks. Each line says three things: when you may use it, when it helps, and how it can go wrong. The third is the most useful, and most lists leave it out."
+try: "Write such a line about yourself: a trick you know, when you may use it, when it helps, how it goes wrong."
+scripts: [/assets/js/blades.js]
 ---
 
-[← Back to Table of Contents](./README.md)
+> *The master table: every blade of [the Boathouse](./boathouse.md), one row each. If a chapter and this table disagree, this table is the bug.*
 
-# Appendix C — Technique Index
-
-> *The master table: every element of the periodic table in Chapter 10, one row each. If a chapter and this table disagree, this table is the bug.*
+<div class="lab" data-lab="which"></div>
 
 ## Overview
 
-Columns follow the technique fact block of the [authoring prompt](./PROMPT.md): family, who applies it,
+The columns say who applies it,
 when it is legal, when it pays, how it breaks, and where the book covers it. *Applied by*: **Y** you
 (source), **F** framework or library, **C** compiler, **I** you in intrinsics, **H** hardware.
-
----
 
 ## Loop transformations
 
@@ -99,7 +100,3 @@ when it is legal, when it pays, how it breaks, and where the book covers it. *Ap
 | 42 | On | **Online algorithm** | Y, F | state is exactly rescalable | multi-pass memory-bound code | extra transcendental work | [18](./18_ml_kernels.md) |
 | 43 | Px | **Polynomial math** | F | accuracy target met | branch-free exp/log/tanh in SIMD | needs range reduction | [18](./18_ml_kernels.md) |
 | 44 | Sn | **Sorting network** | F, I | fixed-size sorts | top-k, small sorts in registers | large n (use merge/radix) | [2](./02_domains.md) |
-
----
-
-**Next:** [Appendix D — Hardware Matrix](./appendix_d_hardware_matrix.md) — every ISA and matrix engine in one table.

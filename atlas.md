@@ -1,10 +1,10 @@
 ---
-title: "Vector ISA Atlas"
+title: "Every vector machine since 1976"
+dek: "How many bits does one order move? Every vector instruction set and matrix engine of this guide on one chart."
+wide: true
+ten: "Each point on this chart is a kind of computer. The higher it stands, the more it can do with one order. In fifty years the points have climbed very high. But the climb was not straight. In the middle they came down again, because small cheap computers came first into the home."
+try: "Find the year you were born. What was the highest point then? And today?"
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Vector ISA Atlas
 
 > *"Fifty years of the same bargain, on one chart."*
 
@@ -15,8 +15,6 @@ diamonds are vector-length-agnostic designs. Filter by kind, search any field, h
 source, and click a column to sort.
 
 <div class="lab" data-lab="atlas"></div>
-
----
 
 ## How to read it
 

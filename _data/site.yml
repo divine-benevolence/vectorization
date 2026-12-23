@@ -1,0 +1,16 @@
+short: Vectorization
+brand: Vectorization
+key: vec
+math: true
+default_theme: day
+themes: [[day, Daylight], [sepia, Sepia], [night, Night], [signature, Open water], [blueprint, Blueprint], [phosphor, Phosphor], [amber, Amber], [neon, Neon]]
+fonts: "https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Spline+Sans:wght@300..700&family=Spline+Sans+Mono:ital,wght@0,300..700;1,300..700&family=Vollkorn:ital,wght@0,400..900;1,400..900&display=swap"
+prose_a: Serif
+prose_b: Sans
+prev: Page before
+next: Page after
+ten_title: For a ten-year-old
+search_hint: "Search: stride, mask, why is it slow…"
+glossary_url: /appendix_a_glossary
+scripts: [/assets/js/vz.js]
+colophon: "Set in Anybody, Vollkorn and Spline Sans. The speeds were measured on one core of one Xeon, and the scripts are in the repository."

@@ -1,10 +1,10 @@
 ---
-title: "Chapter 2 — A Field Guide to Vectorizable Workloads"
+title: "Ten kinds of loop"
+tease: "learn the animals, not the zoos"
+dek: "A loop is recognised by its shape and not by where it lives. Ten shapes cover nearly everything, and only three of them are wild."
+ten: "Birds are easier to tell apart when you know what to look at: the beak, the legs, the way they fly. Loops in programs are the same. Some take each thing on its own; they are tame. Some need the answer from the one before; they are wild. When you know which animal you have, you know what to do with it."
+try: "Give everyone at the table a biscuit. Then pass one glass around so that each one drinks and hands it on. Which of the two could everybody have done at the same time?"
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Chapter 2 — A Field Guide to Vectorizable Workloads
 
 > *"You will not find 'vectorization' in a profile. You will find ten kinds of loop, over and over, in every domain."*
 
@@ -32,8 +32,6 @@ and the species that dominate each, and ends with the trick that rescues the unv
 <div class="species"><div class="sp-name">The Pointer Chase</div><div class="sp-latin">Catena indirecta</div><div class="sp-sketch">while n: n = n.next</div><div class="sp-field"><b>Field marks:</b> the next address comes from the current load.</div><div class="sp-field"><b>Habitat:</b> trees, tries, linked lists, decision-tree inference.</div><div class="sp-field"><b>Temperament:</b> <span class="temper fierce">fierce</span> within one chain; tame it across many chains.</div></div>
 </div>
 </div>
-
----
 
 ## Reading the temperaments
 
@@ -63,8 +61,6 @@ zeroed array of the same size, so both are dominated by memory traffic, and the 
 moves more of it. [Chapter 11](./11_array_programming.md) explains why, and why the right fix is not
 to build the one-hot at all.
 
----
-
 ## The habitat atlas
 
 | Domain | Dominant species | What vectorization buys there | Representative systems |
@@ -90,8 +86,6 @@ Databases vectorize over rows of a column, not over the operations of one row. R
 environments, not over the physics of one. Logic simulators vectorize over test patterns, not over
 gates. When the work inside one instance is hostile, look for many instances.</p>
 </div>
-
----
 
 ## Taming the fierce species: vectorize across, not within
 
@@ -123,8 +117,6 @@ largest set of <em>independent instances</em> of it that exist at the same time?
 samples in a batch, beams, environments, test cases? That set is your vector.</p>
 </div>
 
----
-
 ## Field marks: is this loop a candidate?
 
 A loop is worth a closer look when most of these are true:
@@ -141,9 +133,9 @@ A loop is worth a closer look when most of these are true:
    at least several times the lane count.
 7. **The loop matters**: a profiler, not intuition, says it holds a real fraction of runtime ([Chapter 9](./09_profitability.md)).
 
----
+<div class="lab" data-lab="species"></div>
 
-## Key Takeaways
+## Key takeaways
 
 - Vectorization opportunities are identified by loop shape; ten species cover almost everything you will meet.
 - Maps, stencils and contractions are docile; reductions, gathers, filters and sorts are wary; scans, scatter-adds and pointer chases are fierce as written.
@@ -151,7 +143,7 @@ A loop is worth a closer look when most of these are true:
 - Most domains got their big vectorization win by choosing a different axis — rows of a column, environments, test patterns, requests — not by vectorizing inside one instance.
 - A fierce loop becomes docile when you run many independent copies of it in lockstep, one per lane.
 
-## Check Yourself
+## Check yourself
 
 <details class="check"><summary>Which species is the backward pass of an embedding lookup, and why is it harder than the forward pass?</summary>
 A scatter-add. The forward pass gathers rows (reads only, always legal). The backward pass adds gradients into the rows that were read; when two examples in the batch use the same token, two lanes write the same row, so a naive vectorized scatter loses updates. It needs conflict detection, sorting by index, or atomics.
@@ -169,13 +161,9 @@ A filter. Comparisons produce a mask per vector; AVX-512's <code>vcompressps</co
 
 | Source | Authors / Org, Year | Link | What this chapter takes from it |
 |--------|--------------------|------|--------------------------------|
-| MonetDB/X100: Hyper-Pipelining Query Execution | Boncz, Zukowski & Nes, CIDR 2005 | cidrdb.org | Vectorized (column-at-a-time) query execution |
-| Parsing Gigabytes of JSON per Second | Langdale & Lemire, VLDB Journal 2019 | arXiv:1902.08318 | SIMD parsing via structural bitmasks |
-| Striped Smith–Waterman speeds database searches six times over other SIMD implementations | Farrar, Bioinformatics 2007 | doi:10.1093/bioinformatics/btl582 | SIMD dynamic programming |
-| QuickScorer: a fast algorithm to rank documents with additive ensembles of regression trees | Lucchese et al., SIGIR 2015 | doi:10.1145/2766462.2767733 | Vectorizing tree ensembles across documents |
-| EnvPool: A Highly Parallel Reinforcement Learning Environment Execution Engine | Weng et al., NeurIPS 2022 | arXiv:2206.10558 | Batched environment stepping |
+| MonetDB/X100: Hyper-Pipelining Query Execution | Boncz, Zukowski & Nes, CIDR 2005 | [cidrdb.org](https://cidrdb.org) | Vectorized (column-at-a-time) query execution |
+| Parsing Gigabytes of JSON per Second | Langdale & Lemire, VLDB Journal 2019 | [arXiv:1902.08318](https://arxiv.org/abs/1902.08318) | SIMD parsing via structural bitmasks |
+| Striped Smith–Waterman speeds database searches six times over other SIMD implementations | Farrar, Bioinformatics 2007 | [doi:10.1093/bioinformatics/btl582](https://doi.org/10.1093/bioinformatics/btl582) | SIMD dynamic programming |
+| QuickScorer: a fast algorithm to rank documents with additive ensembles of regression trees | Lucchese et al., SIGIR 2015 | [doi:10.1145/2766462.2767733](https://doi.org/10.1145/2766462.2767733) | Vectorizing tree ensembles across documents |
+| EnvPool: A Highly Parallel Reinforcement Learning Environment Execution Engine | Weng et al., NeurIPS 2022 | [arXiv:2206.10558](https://arxiv.org/abs/2206.10558) | Batched environment stepping |
 | This book's measurements | `tools/measurements/results.json` | [repo](https://github.com/divine-benevolence/vectorization/tree/main/tools/measurements) | `numpy_idioms` |
-
----
-
-**Next:** [Chapter 3 — Lanes, Registers & the SIMD Contract](./03_lanes_and_registers.md) — what one vector instruction actually promises, lane by lane.

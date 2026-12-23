@@ -1,10 +1,10 @@
 ---
-title: "Chapter 1 — The Whole Field on One Page"
+title: "The whole subject on one page"
+tease: "six questions, on every floor"
+dek: "NumPy, compilers, GPUs and server farms look like different subjects. They are the same idea, and it always asks the same six questions."
+ten: "Baking one cake for a friend and baking two hundred for a school fair is the same recipe. But for two hundred you ask new questions. What can go in the oven together? Must one be ready before the next can start? Is there enough flour in the kitchen? Who is in charge? This book asks such questions about numbers."
+try: "Think of washing up for a whole class. What could be done all together, and what has to wait for something else?"
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Chapter 1 — The Whole Field on One Page
 
 > *"Every vectorization decision answers the same six questions. Most bugs come from answering only the last one."*
 
@@ -17,7 +17,7 @@ vectorization decision answers on every floor, and tells you which five chapters
 
 <div class="blueprint">
 <svg viewBox="0 0 760 440" width="760" role="img" aria-label="Cross-section of the vectorization stack as a building">
-<g fill="none" stroke="#e3f1ff" stroke-width="1.6">
+<g fill="none" stroke="var(--ink)" stroke-width="1.6">
 <path d="M70 70 L380 22 L690 70"/>
 <rect x="70" y="70" width="620" height="330"/>
 <line x1="70" y1="125" x2="690" y2="125"/><line x1="70" y1="180" x2="690" y2="180"/>
@@ -26,25 +26,23 @@ vectorization decision answers on every floor, and tells you which five chapters
 <rect x="600" y="70" width="60" height="330" stroke-dasharray="5 4"/>
 <line x1="20" y1="400" x2="740" y2="400" stroke-width="2.4"/>
 </g>
-<g fill="#bcdcff" stroke="none"><rect x="610" y="90" width="40" height="12" opacity="0.35"/><rect x="610" y="370" width="40" height="12" opacity="0.35"/></g>
-<g font-size="11" fill="#e3f1ff" letter-spacing="0.06em">
-<text x="380" y="60" text-anchor="middle">ROOF · SERVING — batching (CH 19)</text>
-<text x="86" y="95">L5 · YOUR PYTHON — whole-array expressions, broadcasting, einsum</text><text x="86" y="112" fill="#8fc3f5">CH 11 · "no loop per element"</text>
-<text x="86" y="150">L4 · FRAMEWORK — vmap, jit, XLA / Inductor fusion</text><text x="86" y="167" fill="#8fc3f5">CH 12 · "add a batch axis for me"</text>
-<text x="86" y="205">L3 · COMPILER — loop + SLP vectorizers, cost models</text><text x="86" y="222" fill="#8fc3f5">CH 13 · "prove it is legal, then widen"</text>
-<text x="86" y="260">L2 · ISA — SIMD, vector-length agnostic, SIMT, tiles</text><text x="86" y="277" fill="#8fc3f5">CH 3, 14, 15 · "what one instruction can say"</text>
-<text x="86" y="315">L1 · MICROARCHITECTURE — ports, latency, register files</text><text x="86" y="332" fill="#8fc3f5">CH 9, 14 · "how many per cycle, really"</text>
-<text x="86" y="370">B · SILICON — lanes, matrix engines, systolic arrays</text><text x="86" y="387" fill="#8fc3f5">CH 16, 17 · "what the transistors were built for"</text>
+<g fill="var(--ink-2)" stroke="none"><rect x="610" y="90" width="40" height="12" opacity="0.35"/><rect x="610" y="370" width="40" height="12" opacity="0.35"/></g>
+<g font-size="11" fill="var(--ink)">
+<text x="380" y="60" text-anchor="middle">Roof · serving — batching (ch. 19)</text>
+<text x="86" y="95">L5 · your python — whole-array expressions, broadcasting, einsum</text><text x="86" y="112" fill="var(--ink-3)">CH 11 · "no loop per element"</text>
+<text x="86" y="150">L4 · framework — vmap, jit, XLA / Inductor fusion</text><text x="86" y="167" fill="var(--ink-3)">CH 12 · "add a batch axis for me"</text>
+<text x="86" y="205">L3 · compiler — loop + SLP vectorizers, cost models</text><text x="86" y="222" fill="var(--ink-3)">CH 13 · "prove it is legal, then widen"</text>
+<text x="86" y="260">L2 · ISA — SIMD, vector-length agnostic, SIMT, tiles</text><text x="86" y="277" fill="var(--ink-3)">CH 3, 14, 15 · "what one instruction can say"</text>
+<text x="86" y="315">L1 · microarchitecture — ports, latency, register files</text><text x="86" y="332" fill="var(--ink-3)">CH 9, 14 · "how many per cycle, really"</text>
+<text x="86" y="370">Below · silicon — lanes, matrix engines, systolic arrays</text><text x="86" y="387" fill="var(--ink-3)">CH 16, 17 · "what the transistors were built for"</text>
 </g>
-<g font-size="10" fill="#e3f1ff" letter-spacing="0.08em"><text x="630" y="240" text-anchor="middle" transform="rotate(-90 630 240)">MEMORY SHAFT · DATA MOVEMENT · CH 7</text></g>
-<g stroke="#e3f1ff" stroke-width="1" fill="none"><line x1="40" y1="70" x2="40" y2="400"/><line x1="34" y1="70" x2="46" y2="70"/><line x1="34" y1="400" x2="46" y2="400"/></g>
-<g font-size="10" fill="#bcdcff"><text x="30" y="235" text-anchor="middle" transform="rotate(-90 30 235)">ABSTRACTION ↑ · CONTROL ↓</text></g>
+<g font-size="10" fill="var(--ink)"><text x="630" y="240" text-anchor="middle" transform="rotate(-90 630 240)">Memory shaft · data movement · ch. 7</text></g>
+<g stroke="var(--ink)" stroke-width="1" fill="none"><line x1="40" y1="70" x2="40" y2="400"/><line x1="34" y1="70" x2="46" y2="70"/><line x1="34" y1="400" x2="46" y2="400"/></g>
+<g font-size="10" fill="var(--ink-2)"><text x="30" y="235" text-anchor="middle" transform="rotate(-90 30 235)">Abstraction ↑ · control ↓</text></g>
 </svg>
-<div class="bp-notes">NOTE 1: The same idea — one decision, many data — appears on every floor. NOTE 2: The memory shaft serves all floors; most "vectorization didn't help" reports are a shaft problem, not a floor problem.</div>
-<div class="bp-block"><span>DWG NO.</span><span>VZ-01</span><span>TITLE</span><span>THE VECTORIZATION STACK</span><span>SCALE</span><span>NTS</span><span>SHEET</span><span>1 OF 1</span></div>
+<div class="bp-notes">Note 1: The same idea — one decision, many data — appears on every floor. Note 2: The memory shaft serves all floors; most "vectorization didn't help" reports are a shaft problem, not a floor problem.</div>
+<div class="bp-block"><span>DWG NO.</span><span>VZ-01</span><span>Title</span><span>The vectorization stack</span><span>Scale</span><span>NTS</span><span>Sheet</span><span>1 OF 1</span></div>
 </div>
-
----
 
 ## The six questions
 
@@ -66,7 +64,7 @@ already answered question 2 for you, conservatively, which is why it refused. Th
 question 5, which is why the intrinsics didn't help.</p>
 </div>
 
----
+<div class="lab" data-lab="six"></div>
 
 ## Five shapes of parallel hardware
 
@@ -93,8 +91,6 @@ A tokenizer, a beam search or a sparse feature lookup wants the top. Most real s
 same program.</p>
 </div>
 
----
-
 ## Three mental moves you will use everywhere
 
 **1. Find the independent axis.** Every vectorization starts by finding a dimension along which
@@ -114,13 +110,11 @@ padding or predication, early exits become "compute everything, discard later"
 <div class="manual">
 <div class="manual-head"><b>VEKTÖR</b><span>assembly instructions · 3 steps · tools: a pencil</span></div>
 <div class="manual-steps">
-<div class="mstep"><div class="mstep-n">1</div><svg viewBox="0 0 200 90"><g stroke="#111" fill="none" stroke-width="1.5"><rect x="10" y="20" width="180" height="20"/><line x1="55" y1="20" x2="55" y2="40"/><line x1="100" y1="20" x2="100" y2="40"/><line x1="145" y1="20" x2="145" y2="40"/></g><g stroke="#c00" stroke-width="2" fill="none"><path d="M10 60 H190"/><path d="M180 54 L190 60 L180 66"/></g><text x="100" y="82" font-size="10" text-anchor="middle">find the independent axis</text></svg><div class="mstep-cap">Mark the dimension with no arrows between its points.</div></div>
-<div class="mstep"><div class="mstep-n">2</div><svg viewBox="0 0 200 90"><g stroke="#111" fill="none" stroke-width="1.5"><rect x="10" y="10" width="40" height="40"/><rect x="60" y="10" width="40" height="40"/><path d="M110 30 H140"/><path d="M134 24 L140 30 L134 36"/><rect x="150" y="10" width="15" height="40"/><rect x="167" y="10" width="15" height="40"/></g><text x="100" y="80" font-size="10" text-anchor="middle">lay it out contiguously</text></svg><div class="mstep-cap">Make that axis the fastest-moving one in memory.</div></div>
-<div class="mstep warn"><div class="mstep-n">3</div><svg viewBox="0 0 200 90"><g stroke="#111" fill="none" stroke-width="1.5"><path d="M20 20 L50 45 L20 70"/><path d="M50 45 H90"/><rect x="110" y="25" width="70" height="40"/><path d="M120 45 L135 55 L170 33" stroke="#c00" stroke-width="2.2"/></g><text x="100" y="86" font-size="10" text-anchor="middle">turn branches into masks</text></svg><div class="mstep-cap">Compute both sides; select per lane. Count the wasted lanes.</div></div>
+<div class="mstep"><div class="mstep-n">1</div><svg viewBox="0 0 200 90"><g stroke="var(--ink)" fill="none" stroke-width="1.5"><rect x="10" y="20" width="180" height="20"/><line x1="55" y1="20" x2="55" y2="40"/><line x1="100" y1="20" x2="100" y2="40"/><line x1="145" y1="20" x2="145" y2="40"/></g><g stroke="var(--c5)" stroke-width="2" fill="none"><path d="M10 60 H190"/><path d="M180 54 L190 60 L180 66"/></g><text x="100" y="82" font-size="10" text-anchor="middle">find the independent axis</text></svg><div class="mstep-cap">Mark the dimension with no arrows between its points.</div></div>
+<div class="mstep"><div class="mstep-n">2</div><svg viewBox="0 0 200 90"><g stroke="var(--ink)" fill="none" stroke-width="1.5"><rect x="10" y="10" width="40" height="40"/><rect x="60" y="10" width="40" height="40"/><path d="M110 30 H140"/><path d="M134 24 L140 30 L134 36"/><rect x="150" y="10" width="15" height="40"/><rect x="167" y="10" width="15" height="40"/></g><text x="100" y="80" font-size="10" text-anchor="middle">lay it out contiguously</text></svg><div class="mstep-cap">Make that axis the fastest-moving one in memory.</div></div>
+<div class="mstep warn"><div class="mstep-n">3</div><svg viewBox="0 0 200 90"><g stroke="var(--ink)" fill="none" stroke-width="1.5"><path d="M20 20 L50 45 L20 70"/><path d="M50 45 H90"/><rect x="110" y="25" width="70" height="40"/><path d="M120 45 L135 55 L170 33" stroke="var(--c5)" stroke-width="2.2"/></g><text x="100" y="86" font-size="10" text-anchor="middle">turn branches into masks</text></svg><div class="mstep-cap">Compute both sides; select per lane. Count the wasted lanes.</div></div>
 </div>
 </div>
-
----
 
 ## How to read this book
 
@@ -143,9 +137,7 @@ padding or predication, early exits become "compute everything, discard later"
 4. [9 — Is It Worth It?](./09_profitability.md): the roofline, measured.
 5. [18 — Vectorizing ML Kernels](./18_ml_kernels.md): all of it applied to softmax, GEMM and attention.
 
----
-
-## Key Takeaways
+## Key takeaways
 
 - Vectorization is one idea, one decision applied to many data, appearing on every layer from Python to silicon.
 - A decision is complete only when it answers six questions: the vector axis, legality, data arrival, control, profitability and who does it.
@@ -153,7 +145,7 @@ padding or predication, early exits become "compute everything, discard later"
 - The five hardware shapes (fixed SIMD, VLA, SIMT, tile engines, systolic arrays) differ in who knows the width and how much work one decision controls.
 - The three recurring moves are: find the independent axis, make it contiguous, and turn decisions into masks.
 
-## Check Yourself
+## Check yourself
 
 <details class="check"><summary>For a batched softmax over a [B, T, V] tensor along V, what is "the vector" on a CPU, and what on a GPU?</summary>
 On a CPU, usually V: it is contiguous and long, and SIMD lanes run along it, with reductions (max, sum) across lanes. On a GPU, threads are typically spread over both B·T (one row per warp or block) and V (lanes within the row). The choice depends on V's length relative to the warp and register budget.
@@ -171,11 +163,7 @@ Vector-length agnosticism: the binary does not encode the register width. It ask
 
 | Source | Authors / Org, Year | Link | What this chapter takes from it |
 |--------|--------------------|------|--------------------------------|
-| Very High-Speed Computing Systems | Flynn, Proc. IEEE 1966 | doi:10.1109/PROC.1966.5273 | The SISD/SIMD/MISD/MIMD taxonomy |
+| Very High-Speed Computing Systems | Flynn, Proc. IEEE 1966 | [doi:10.1109/PROC.1966.5273](https://doi.org/10.1109/PROC.1966.5273) | The SISD/SIMD/MISD/MIMD taxonomy |
 | Computer Architecture: A Quantitative Approach, 6th ed., ch. 4 | Hennessy & Patterson, 2017 | Morgan Kaufmann | Vector, SIMD-extension and GPU architectures as one family |
-| The ARM Scalable Vector Extension | Stephens et al., IEEE Micro 2017 | doi:10.1109/MM.2017.35 | Vector-length agnostic programming model |
+| The ARM Scalable Vector Extension | Stephens et al., IEEE Micro 2017 | [doi:10.1109/MM.2017.35](https://doi.org/10.1109/MM.2017.35) | Vector-length agnostic programming model |
 | Optimizing Compilers for Modern Architectures | Allen & Kennedy, 2001 | Morgan Kaufmann | Dependence-based framing of legality |
-
----
-
-**Next:** [Chapter 2 — A Field Guide to Vectorizable Workloads](./02_domains.md) — where in the wild these loops live, and how to recognise them.

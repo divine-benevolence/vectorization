@@ -1,10 +1,10 @@
 ---
-title: "Chapter 3 — Lanes, Registers & the SIMD Contract"
+title: "A boat of 512 bits"
+tease: "who sits in which seat"
+dek: "A vector register is a row of seats. The order decides how wide a seat is, and everybody pulls at the same moment."
+ten: "A rowing boat has a fixed length. You can put eight large grown-ups in it, or sixteen children, or sixty-four cats. When the caller shouts “pull”, all of them pull at once. Nobody may go faster, and nobody may reach over to the next seat, unless a special order says so. Numbers in a vector sit just like that."
+try: "Sit in a row with three friends. One says “clap”, and all of you clap once. Now try it with “everybody clap as often as you are old”. Who has to wait?"
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Chapter 3 — Lanes, Registers & the SIMD Contract
 
 > *"SIMD is synchronized swimming: everyone does the same stroke at the same time, and nobody may swim in a neighbour's lane without the coach's permission."*
 
@@ -18,19 +18,17 @@ you should be able to read any intrinsic name and draw its effect.
 
 <div class="pool anim">
 <div class="pool-title">lane 0–7 · one instruction · one stroke</div>
-<div class="lane"><span class="lane-tag">lane 0</span><span class="swimmer" style="--sw:#22d3ee">a0</span></div>
-<div class="lane"><span class="lane-tag">lane 1</span><span class="swimmer" style="--sw:#a78bfa">a1</span></div>
-<div class="lane"><span class="lane-tag">lane 2</span><span class="swimmer" style="--sw:#34d399">a2</span></div>
+<div class="lane"><span class="lane-tag">lane 0</span><span class="swimmer" style="--sw:var(--c2)">a0</span></div>
+<div class="lane"><span class="lane-tag">lane 1</span><span class="swimmer" style="--sw:var(--c6)">a1</span></div>
+<div class="lane"><span class="lane-tag">lane 2</span><span class="swimmer" style="--sw:var(--c3)">a2</span></div>
 <div class="lane sit"><span class="lane-tag">lane 3</span><span class="swimmer">a3</span></div>
-<div class="lane"><span class="lane-tag">lane 4</span><span class="swimmer" style="--sw:#f472b6">a4</span></div>
-<div class="lane"><span class="lane-tag">lane 5</span><span class="swimmer" style="--sw:#60a5fa">a5</span></div>
-<div class="lane"><span class="lane-tag">lane 6</span><span class="swimmer" style="--sw:#fb923c">a6</span></div>
-<div class="lane"><span class="lane-tag">lane 7</span><span class="swimmer" style="--sw:#a3e635">a7</span></div>
+<div class="lane"><span class="lane-tag">lane 4</span><span class="swimmer" style="--sw:var(--c5)">a4</span></div>
+<div class="lane"><span class="lane-tag">lane 5</span><span class="swimmer" style="--sw:var(--c1)">a5</span></div>
+<div class="lane"><span class="lane-tag">lane 6</span><span class="swimmer" style="--sw:var(--c4)">a6</span></div>
+<div class="lane"><span class="lane-tag">lane 7</span><span class="swimmer" style="--sw:var(--c3)">a7</span></div>
 <div class="pool-foot"><span>start wall = instruction issue</span><span>far wall = result written, all lanes together</span></div>
 </div>
 <div class="genre-caption">Eight lanes execute one instruction in lockstep. Lane 3 is masked off: it still occupies its lane for the whole length of the pool, but it does not swim. A masked lane costs the same time as an active one.</div>
-
----
 
 ## The SIMD contract
 
@@ -54,14 +52,14 @@ lanes; the same register holding int8 has 64.
 <div class="pack">
 <div class="pack-title">What fits in one 512-bit register</div>
 <div class="pack-row"><span class="pack-name">int8 / fp8</span><span class="pack-bar" style="--n:64"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="pack-count">64 lanes</span></div>
-<div class="pack-row"><span class="pack-name">fp16 / bf16</span><span class="pack-bar" style="--n:32;--c:#a78bfa"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="pack-count">32 lanes</span></div>
-<div class="pack-row"><span class="pack-name">fp32 / int32</span><span class="pack-bar" style="--n:16;--c:#34d399"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="pack-count">16 lanes</span></div>
-<div class="pack-row"><span class="pack-name">fp64 / int64</span><span class="pack-bar" style="--n:8;--c:#fbbf24"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="pack-count">8 lanes</span></div>
-<div class="pack-row"><span class="pack-name">fp32 in AVX2</span><span class="pack-bar" style="--n:16;--c:#60a5fa"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i></span><span class="pack-count">8 lanes</span></div>
+<div class="pack-row"><span class="pack-name">fp16 / bf16</span><span class="pack-bar" style="--n:32;--c:var(--c6)"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="pack-count">32 lanes</span></div>
+<div class="pack-row"><span class="pack-name">fp32 / int32</span><span class="pack-bar" style="--n:16;--c:var(--c3)"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="pack-count">16 lanes</span></div>
+<div class="pack-row"><span class="pack-name">fp64 / int64</span><span class="pack-bar" style="--n:8;--c:var(--c4)"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="pack-count">8 lanes</span></div>
+<div class="pack-row"><span class="pack-name">fp32 in AVX2</span><span class="pack-bar" style="--n:16;--c:var(--c1)"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i></span><span class="pack-count">8 lanes</span></div>
 </div>
 <div class="genre-caption">Halving the element size doubles the lanes for the same instruction: the arithmetic reason low precision is fast, separate from the memory reason (Chapter 18). int4 is not a native lane type on most ISAs; it is unpacked into int8 by shuffles first.</div>
 
----
+<div class="lab" data-lab="cut"></div>
 
 ## The eight families of vector instructions
 
@@ -124,6 +122,8 @@ NEON `tbl`, SVE `tbl`, RISC-V `vrgather`). Two things to know:
 byte. That one fact powers SIMD UTF-8 validation, base64, hex decoding and 4-bit weight dequantization
 in llama.cpp-style kernels (Chapter 18).
 
+<div class="lab" data-lab="swaps"></div>
+
 ### 5. Loads and stores
 
 | Kind | What it does | Cost relative to a plain load |
@@ -179,8 +179,6 @@ AVX-512's `vcompressps` packs the active lanes of a vector contiguously (the **f
 Chapter 2); `vexpandps` does the inverse. SVE has `compact`, RISC-V V has `vcompress`. Without them,
 stream compaction needs a prefix sum over the mask and a permute.
 
----
-
 ## The register file you are actually programming
 
 | ISA | Vector registers | Width | Masks / predicates | Total architectural vector state |
@@ -204,8 +202,6 @@ the wiring between lanes for shuffles, the cache line feeding a load, the clock 
 fraction of real loops longer than 64. Chapter 17 takes it up.</p>
 </div>
 
----
-
 ## Interactive: who processes which element
 
 <div class="lab" data-lab="lanes"></div>
@@ -215,9 +211,7 @@ A scalar epilogue needs 11 more instructions, and lane utilisation becomes 27/27
 falls to 27/12 = 2.25× of a possible 16×. A masked tail does it in one instruction at 84 %
 utilisation. Short loops are tail-dominated, which is why $n$ appears in every profitability argument.
 
----
-
-## Key Takeaways
+## Key takeaways
 
 - A register has no type; the instruction picks the lane count $V = w/e$, so halving precision doubles lanes.
 - The SIMD contract is lockstep, lane independence, contiguity and uniform width; each promise has a cost that shows up as masked lanes, shuffles, gathers or widening.
@@ -226,7 +220,7 @@ utilisation. Short loops are tail-dominated, which is why $n$ appears in every p
 - Mixed-precision dot products (VNNI, `sdot`, `dp4a`) exist because uniform width and int8 accumulation do not mix.
 - Register count is as important as width: it decides how big a block of output a kernel can keep resident.
 
-## Check Yourself
+## Check yourself
 
 <details class="check"><summary>How many fp16 lanes does a 256-bit AVX2 register have, and how many int8?</summary>
 256 / 16 = 16 fp16 lanes; 256 / 8 = 32 int8 lanes.
@@ -248,13 +242,9 @@ It is a 16-entry byte lookup table applied in every 128-bit chunk, indexed by th
 
 | Source | Authors / Org, Year | Link | What this chapter takes from it |
 |--------|--------------------|------|--------------------------------|
-| Intel 64 and IA-32 Architectures Software Developer's Manual, Vol. 1 ch. 10–15 | Intel, 2024 | intel.com/sdm | SSE/AVX/AVX-512 register files, masks, instruction semantics |
-| Intel Intrinsics Guide | Intel | intel.com/content/www/us/en/docs/intrinsics-guide | Intrinsic names, operations, latency/throughput tables |
-| uops.info: Characterizing Latency, Throughput, and Port Usage of Instructions on Intel Microarchitectures | Abel & Reineke, ASPLOS 2019 | uops.info | FMA latency/throughput, shuffle port pressure |
-| Arm Architecture Reference Manual (A-profile), SVE/SVE2 | Arm, 2024 | developer.arm.com | Predicates, first-faulting loads, VLA registers |
-| RISC-V V Vector Extension 1.0 | RISC-V International, 2021 | github.com/riscv/riscv-v-spec | `vsetvl`, LMUL, mask register |
+| Intel 64 and IA-32 Architectures Software Developer's Manual, Vol. 1 ch. 10–15 | Intel, 2024 | [intel.com/sdm](https://intel.com/sdm) | SSE/AVX/AVX-512 register files, masks, instruction semantics |
+| Intel Intrinsics Guide | Intel | [intel.com/content/www/us/en/docs/intrinsics-guide](https://intel.com/content/www/us/en/docs/intrinsics-guide) | Intrinsic names, operations, latency/throughput tables |
+| uops.info: Characterizing Latency, Throughput, and Port Usage of Instructions on Intel Microarchitectures | Abel & Reineke, ASPLOS 2019 | [uops.info](https://uops.info) | FMA latency/throughput, shuffle port pressure |
+| Arm Architecture Reference Manual (A-profile), SVE/SVE2 | Arm, 2024 | [developer.arm.com](https://developer.arm.com) | Predicates, first-faulting loads, VLA registers |
+| RISC-V V Vector Extension 1.0 | RISC-V International, 2021 | [github.com/riscv/riscv-v-spec](https://github.com/riscv/riscv-v-spec) | `vsetvl`, LMUL, mask register |
 | This book's measurements | `tools/measurements/results.json` | [repo](https://github.com/divine-benevolence/vectorization/tree/main/tools/measurements) | leaky ReLU 15.6× with AVX-512 masking |
-
----
-
-**Next:** [Chapter 4 — Seeing Vectors: A Visual Grammar](./04_seeing_vectors.md) — the seven drawings to make before writing a vectorized kernel.

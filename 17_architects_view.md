@@ -1,10 +1,10 @@
 ---
-title: "Chapter 17 — The Architect's View: Designing Vector Hardware"
+title: "If you were building the chip"
+tease: "every seat has to be fed"
+dek: "More lanes sound good. Each of them needs data, wires, power, and above all somebody who really uses it."
+ten: "You may build a bus. A longer bus takes more people. But it must get round the corner, the engine has to pull it, and if only three people are on it at night, you drive a lot of empty seats about. So bus builders do not ask how long it can be. They ask how full it will be."
+try: "Count the seats in your family's car, or on the bus, and count who sits there on most days. What size would you build?"
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Chapter 17 — The Architect's View: Designing Vector Hardware
 
 > *"Every lane you add must be fed, wired, powered and, above all, used. The last requirement is the one that is not on the floorplan."*
 
@@ -18,14 +18,12 @@ utilisation in real code. The chapter is for ML engineers who sit in hardware co
 and for anyone who wants to know why the chips in the [Atlas](./atlas.md) look the way they do.
 
 <div class="comic" style="--panels:4">
-<div class="panel"><span class="cap">Design review, room 4B</span><span class="who">ARCHITECT</span><div class="bubble">Next gen: double the vector width to 1024 bits. Twice the FLOPs, same frequency.</div></div>
-<div class="panel blue"><span class="who">COMPILER LEAD</span><div class="bubble">Our median vectorized loop has 37 iterations. At 32 lanes most of that is tail.</div><span class="who">ML RESEARCHER</span><div class="bubble r">And our attention kernels are bandwidth-bound. Will L1 feed 2× more?</div></div>
-<div class="panel pink"><span class="who">ARCHITECT</span><div class="bubble">…Two 128-byte loads per cycle, plus a bigger shuffle crossbar.</div><span class="sfx">AREA!</span></div>
-<div class="panel green"><span class="who">EVERYONE</span><div class="bubble r">What if the width were a run-time property, and the big FLOPs went into a matrix unit?</div><span class="cap">Approximately how SVE + SME happened.</span></div>
+<div class="panel"><span class="cap">Design review, room 4B</span><span class="who">Architect</span><div class="bubble">Next gen: double the vector width to 1024 bits. Twice the FLOPs, same frequency.</div></div>
+<div class="panel blue"><span class="who">Compiler lead</span><div class="bubble">Our median vectorized loop has 37 iterations. At 32 lanes most of that is tail.</div><span class="who">ML researcher</span><div class="bubble r">And our attention kernels are bandwidth-bound. Will L1 feed 2× more?</div></div>
+<div class="panel pink"><span class="who">Architect</span><div class="bubble">…Two 128-byte loads per cycle, plus a bigger shuffle crossbar.</div><span class="sfx">Area!</span></div>
+<div class="panel green"><span class="who">Everyone</span><div class="bubble r">What if the width were a run-time property, and the big FLOPs went into a matrix unit?</div><span class="cap">Approximately how SVE + SME happened.</span></div>
 </div>
 <div class="genre-caption">A dramatisation, not a transcript: the trade-offs in this chapter, argued by the three people who each pay for one of them. The "37 iterations" is illustrative.</div>
-
----
 
 ## What grows when you widen the vector
 
@@ -57,8 +55,6 @@ per core. Both are about the same total lanes per mm². What does each design as
 which does a compiler or a database satisfy?</p>
 </div>
 
----
-
 ## The width ladder, and why 512 bits is a natural stopping point for CPUs
 
 Three facts made 512 bits a sweet spot for general-purpose cores:
@@ -74,8 +70,6 @@ Three facts made 512 bits a sweet spot for general-purpose cores:
 Beyond 512 bits, designers have gone in two directions instead of simply widening registers:
 **vector-length-agnostic** ISAs that let each implementation pick its width, and **matrix engines** that
 grow reuse rather than width.
-
----
 
 ## Fixed width versus vector-length agnostic
 
@@ -103,8 +97,6 @@ software can target "AVX10.2" rather than a list of AVX-512 subsets, and after a
 revision it requires 512-bit support on all cores (Intel AVX10.2 specification; first parts announced,
 timing unconfirmed).
 
----
-
 ## Data types are a hardware decision
 
 A multiplier's area grows roughly with the square of the mantissa width; an adder's grows roughly
@@ -124,7 +116,7 @@ halves bytes per operand), this is why every accelerator generation adds a narro
 fp8 → fp4 with block scaling (NVFP4, MXFP4). Each step is a vectorization win three ways, if the model
 tolerates it. The quantization book in this knowledge base covers that last condition.
 
----
+<div class="lab" data-lab="small"></div>
 
 ## Sizing a matrix engine
 
@@ -141,8 +133,6 @@ Google's TPU went from a 256 × 256 int8 array (v1) to 128 × 128 bf16 arrays (v
 chip, and back to 256 × 256 (v6e) as models and batch sizes grew. NVIDIA's tensor-core tiles grew per
 generation as the issuing unit grew from a warp to a CTA. The right size tracks the matrices the
 workload actually has.
-
----
 
 ## Co-design: models shaped by hardware, hardware shaped by models
 
@@ -162,8 +152,6 @@ workload actually has.
 | asynchronous bulk copies (TMA), tensor memory | operands must stream to the matrix unit without occupying threads |
 | huge HBM bandwidth per chip | decoding is bandwidth-bound |
 | vector units beside matrix units (TPU VPU, AVX-512 next to AMX) | everything that is not GEMM |
-
----
 
 ## An architect's checklist for a workload
 
@@ -185,9 +173,7 @@ arithmetic). Every number this book measured on one core is a data point of that
 methodology in <code>tools/measurements</code> transfers to any simulator.</p>
 </div>
 
----
-
-## Key Takeaways
+## Key takeaways
 
 - Widening vectors scales the datapath linearly but also the register file, load bandwidth, permute network, power and saved state, while utilisation in real code *falls*.
 - 512 bits matches one 64-byte cache line per load and scaled near-linearly for register-only work here; in-cache kernels had already stopped scaling at 256 bits from L2.
@@ -196,7 +182,7 @@ methodology in <code>tools/measurements</code> transfers to any simulator.</p>
 - Matrix-engine size trades reuse ($N/2$) against fill/drain, operand bandwidth ($2N$ per clock) and padding waste.
 - Model shapes and hardware shapes co-evolve; most "magic numbers" in model configs are tile and lane sizes.
 
-## Check Yourself
+## Check yourself
 
 <details class="check"><summary>Why does a wider vector need a disproportionately larger permute network?</summary>
 An arbitrary permutation lets any output lane take any input lane: a full crossbar has V² connections, and even multi-stage networks need O(V log V) switches and long wires across the whole datapath, while the arithmetic grows only linearly.
@@ -215,14 +201,10 @@ Softmax, normalisation, activations, element-wise residuals, reductions and data
 | Source | Authors / Org, Year | Link | What this chapter takes from it |
 |--------|--------------------|------|--------------------------------|
 | Computer Architecture: A Quantitative Approach, 6th ed., ch. 4 and 7 | Hennessy & Patterson, 2017 | Morgan Kaufmann | Vector width trade-offs; domain-specific architectures |
-| A New Golden Age for Computer Architecture | Hennessy & Patterson, CACM 2019 | doi:10.1145/3282307 | Domain-specific accelerators and co-design |
-| Computing's Energy Problem | Horowitz, ISSCC 2014 | doi:10.1109/ISSCC.2014.6757323 | Energy per multiply by precision |
-| The ARM Scalable Vector Extension | Stephens et al., IEEE Micro 2017 | doi:10.1109/MM.2017.35 | VLA design rationale |
-| Intel AVX10.2 Architecture Specification | Intel, 2024 | intel.com | Versioned feature levels, 512-bit on all cores |
-| Ten Lessons From Three Generations Shaped Google's TPUv4i | Jouppi et al., ISCA 2021 | doi:10.1109/ISCA52012.2021.00010 | Matrix-unit sizing, co-design lessons |
-| OCP Microscaling Formats (MX) Specification v1.0 | Open Compute Project, 2023 | opencompute.org | Block-scaled low-precision formats |
+| A New Golden Age for Computer Architecture | Hennessy & Patterson, CACM 2019 | [doi:10.1145/3282307](https://doi.org/10.1145/3282307) | Domain-specific accelerators and co-design |
+| Computing's Energy Problem | Horowitz, ISSCC 2014 | [doi:10.1109/ISSCC.2014.6757323](https://doi.org/10.1109/ISSCC.2014.6757323) | Energy per multiply by precision |
+| The ARM Scalable Vector Extension | Stephens et al., IEEE Micro 2017 | [doi:10.1109/MM.2017.35](https://doi.org/10.1109/MM.2017.35) | VLA design rationale |
+| Intel AVX10.2 Architecture Specification | Intel, 2024 | [intel.com](https://intel.com) | Versioned feature levels, 512-bit on all cores |
+| Ten Lessons From Three Generations Shaped Google's TPUv4i | Jouppi et al., ISCA 2021 | [doi:10.1109/ISCA52012.2021.00010](https://doi.org/10.1109/ISCA52012.2021.00010) | Matrix-unit sizing, co-design lessons |
+| OCP Microscaling Formats (MX) Specification v1.0 | Open Compute Project, 2023 | [opencompute.org](https://opencompute.org) | Block-scaled low-precision formats |
 | This book's measurements | `tools/measurements/results.json` | [repo](https://github.com/divine-benevolence/vectorization/tree/main/tools/measurements) | `peak_fma`, `saxpy_memory_levels`, `amx_peak` |
-
----
-
-**Next:** [Chapter 18 — Vectorizing ML Kernels](./18_ml_kernels.md) — softmax, LayerNorm, GEMM, attention and quantized dot products, with everything so far applied.

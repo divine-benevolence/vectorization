@@ -1,10 +1,10 @@
 ---
-title: "Chapter 5 — From Cray-1 to Tensor Cores"
+title: "Fifty years of wider boats"
+tease: "long, then short, then long again"
+dek: "The first vector machine had 64 seats. Then came home computers with two. Since then the boats have been growing again."
+ten: "In 1976 there was a computer as big as a sofa, and it could treat sixty-four numbers with one order. Then computers came into every home. They had to be small and cheap, and there were only seats for two. Every few years the boats were made longer again. And the newest ones no longer take a row of numbers. They take a whole square."
+try: "Ask the oldest person you know how large their first telephone was, and their second, and their third. Did it only ever go in one direction?"
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Chapter 5 — From Cray-1 to Tensor Cores
 
 > *"Every generation rediscovers that one instruction should do more work, and then argues about how much more."*
 
@@ -21,30 +21,28 @@ the field keeps having.
 <div class="np-mast"><b>The Lane Gazette</b></div>
 <div class="np-dateline"><span>Est. 1966</span><span>"All the lanes that fit"</span><span>Price: one instruction</span></div>
 <div class="np-cols">
-<div class="np-item lead"><div class="np-year">1976 · CHIPPEWA FALLS</div><div class="np-hl">CRAY-1 SHIPS: EIGHT VECTOR REGISTERS OF 64 WORDS</div><p>Seymour Cray's machine reaches Los Alamos with registers that hold 64 numbers each and a vector-length register that says how many to use. "Chaining" lets the result of one pipeline feed the next without waiting. It is the first commercially successful vector computer and remains the reference design for half a century.</p></div>
-<div class="np-item"><div class="np-year">1966 · STANFORD</div><div class="np-hl">FLYNN SORTS COMPUTERS INTO FOUR BOXES</div><p>Michael Flynn classifies machines by instruction and data streams. "SIMD" enters the vocabulary and never leaves.</p></div>
-<div class="np-item"><div class="np-year">1974 · MINNEAPOLIS</div><div class="np-hl">STAR-100 STREAMS VECTORS STRAIGHT FROM MEMORY</div><p>CDC's machine has no vector registers. Every vector operation starts from memory, and the start-up cost is so long that short vectors run slower than scalar code. Designers take note.</p></div>
-<div class="np-item"><div class="np-year">1975 · URBANA / AMES</div><div class="np-hl">ILLIAC IV: 64 PROCESSORS, ONE INSTRUCTION</div><p>A lockstep array of 64 processing elements finally runs, years late and far over budget. The idea, many simple units obeying one controller, outlives the machine.</p></div>
-<div class="np-item"><div class="np-year">1985 · CAMBRIDGE, MASS.</div><div class="np-hl">CONNECTION MACHINE WIRES 65,536 ONE-BIT PROCESSORS</div><p>Thinking Machines bets on massive data parallelism; its programming model of one operation over a whole data set foreshadows array languages and GPUs.</p></div>
-<div class="np-item"><div class="np-year">1997 · SANTA CLARA</div><div class="np-hl">MMX PUTS SIMD ON THE DESKTOP</div><p>Intel's Pentium MMX adds 64-bit integer vectors for multimedia, borrowing the floating-point registers. Short-vector SIMD becomes a consumer feature.</p></div>
-<div class="np-item"><div class="np-year">1999 · SANTA CLARA &amp; AUSTIN</div><div class="np-hl">SSE AND ALTIVEC GO TO 128 BITS</div><p>Pentium III's SSE brings four-wide floats; Motorola's AltiVec arrives with 32 registers and a general permute. SSE2 (2001) later becomes mandatory for every x86-64 chip.</p></div>
-<div class="np-item"><div class="np-year">2005 · CAMBRIDGE, UK</div><div class="np-hl">NEON GIVES PHONES A VECTOR UNIT</div><p>Arm's Advanced SIMD ships with Cortex-A8. A decade later every smartphone CPU can do 128-bit SIMD.</p></div>
-<div class="np-item lead"><div class="np-year">2006 · SANTA CLARA</div><div class="np-hl">G80 AND CUDA: THE VECTOR HIDES INSIDE THE THREAD</div><p>NVIDIA's unified architecture runs 32 threads per instruction ("SIMT"), but programmers write ordinary scalar code per thread. The hardware, not the programmer, manages lanes and divergence. Within ten years it is how most of the world's floating-point arithmetic for AI is done.</p></div>
-<div class="np-item"><div class="np-year">2011–2013 · SANTA CLARA</div><div class="np-hl">AVX DOUBLES TO 256; AVX2 ADDS FMA AND GATHER</div><p>Sandy Bridge widens floating point; Haswell brings integers, fused multiply-add and the first x86 gather.</p></div>
-<div class="np-item"><div class="np-year">2015–2017 · MOUNTAIN VIEW</div><div class="np-hl">GOOGLE'S TPU: A 256 × 256 GRID OF MULTIPLIERS</div><p>Deployed in 2015 and revealed at ISCA 2017, the TPU's matrix unit performs 65,536 int8 multiply-adds per cycle as a systolic array, with no instruction per multiply at all.</p></div>
-<div class="np-item"><div class="np-year">2016 · HOT CHIPS</div><div class="np-hl">AVX-512 SHIPS; ARM UNVEILS "SCALABLE" VECTORS</div><p>Intel's Knights Landing brings 512-bit vectors with mask registers. The same summer Arm announces SVE: code that does not know its own vector length.</p></div>
-<div class="np-item"><div class="np-year">2017 · SAN JOSE</div><div class="np-hl">VOLTA'S TENSOR CORES: THE INSTRUCTION BECOMES A MATRIX</div><p>Each tensor core performs a 4 × 4 × 4 matrix multiply-accumulate per clock. The unit of work is no longer a lane but a tile.</p></div>
-<div class="np-item"><div class="np-year">2020 · KOBE</div><div class="np-hl">FUGAKU TOPS THE WORLD ON 512-BIT SVE</div><p>Fujitsu's A64FX, the first SVE implementation, powers the fastest supercomputer of June 2020, with no GPUs.</p></div>
-<div class="np-item"><div class="np-year">2021 · ZURICH</div><div class="np-hl">RISC-V V 1.0 RATIFIED</div><p>An open vector ISA in the Cray tradition: <code>vsetvl</code> asks the hardware how many elements it may process, and VLEN is left to each chip.</p></div>
-<div class="np-item"><div class="np-year">2022–2024 · EVERYWHERE</div><div class="np-hl">MATRIX ENGINES IN EVERY CLASS OF CHIP</div><p>Hopper adds asynchronous warpgroup MMA and FP8; Intel's AMX puts tile multiplies in Xeon cores (2023); Apple's M4 exposes Arm SME (2024); Blackwell moves accumulators into dedicated tensor memory and adds FP4.</p></div>
-<div class="np-item"><div class="np-year">2024–2026 · SANTA CLARA</div><div class="np-hl">AVX10 PROMISES ONE ISA, 512 BITS ON EVERY CORE</div><p>After a decade of AVX-512 fragmentation, Intel's AVX10.2 specification converges the features and, after a 2024 revision, requires 512-bit support on all cores. First silicon is announced for future parts (timing unconfirmed).</p></div>
+<div class="np-item lead"><div class="np-year">1976 · Chippewa Falls</div><div class="np-hl">Cray-1 ships: eight vector registers of 64 words</div><p>Seymour Cray's machine reaches Los Alamos with registers that hold 64 numbers each and a vector-length register that says how many to use. "Chaining" lets the result of one pipeline feed the next without waiting. It is the first commercially successful vector computer and remains the reference design for half a century.</p></div>
+<div class="np-item"><div class="np-year">1966 · Stanford</div><div class="np-hl">Flynn sorts computers into four boxes</div><p>Michael Flynn classifies machines by instruction and data streams. "SIMD" enters the vocabulary and never leaves.</p></div>
+<div class="np-item"><div class="np-year">1974 · Minneapolis</div><div class="np-hl">STAR-100 streams vectors straight from memory</div><p>CDC's machine has no vector registers. Every vector operation starts from memory, and the start-up cost is so long that short vectors run slower than scalar code. Designers take note.</p></div>
+<div class="np-item"><div class="np-year">1975 · Urbana / Ames</div><div class="np-hl">ILLIAC IV: 64 processors, one instruction</div><p>A lockstep array of 64 processing elements finally runs, years late and far over budget. The idea, many simple units obeying one controller, outlives the machine.</p></div>
+<div class="np-item"><div class="np-year">1985 · Cambridge, Mass.</div><div class="np-hl">Connection Machine wires 65,536 one-bit processors</div><p>Thinking Machines bets on massive data parallelism; its programming model of one operation over a whole data set foreshadows array languages and GPUs.</p></div>
+<div class="np-item"><div class="np-year">1997 · Santa Clara</div><div class="np-hl">MMX puts SIMD on the desktop</div><p>Intel's Pentium MMX adds 64-bit integer vectors for multimedia, borrowing the floating-point registers. Short-vector SIMD becomes a consumer feature.</p></div>
+<div class="np-item"><div class="np-year">1999 · Santa Clara &amp; Austin</div><div class="np-hl">SSE and AltiVec go to 128 bits</div><p>Pentium III's SSE brings four-wide floats; Motorola's AltiVec arrives with 32 registers and a general permute. SSE2 (2001) later becomes mandatory for every x86-64 chip.</p></div>
+<div class="np-item"><div class="np-year">2005 · Cambridge, UK</div><div class="np-hl">NEON gives phones a vector unit</div><p>Arm's Advanced SIMD ships with Cortex-A8. A decade later every smartphone CPU can do 128-bit SIMD.</p></div>
+<div class="np-item lead"><div class="np-year">2006 · Santa Clara</div><div class="np-hl">G80 and CUDA: the vector hides inside the thread</div><p>NVIDIA's unified architecture runs 32 threads per instruction ("SIMT"), but programmers write ordinary scalar code per thread. The hardware, not the programmer, manages lanes and divergence. Within ten years it is how most of the world's floating-point arithmetic for AI is done.</p></div>
+<div class="np-item"><div class="np-year">2011–2013 · Santa Clara</div><div class="np-hl">AVX doubles to 256; AVX2 adds FMA and gather</div><p>Sandy Bridge widens floating point; Haswell brings integers, fused multiply-add and the first x86 gather.</p></div>
+<div class="np-item"><div class="np-year">2015–2017 · Mountain View</div><div class="np-hl">Google's TPU: a 256 × 256 grid of multipliers</div><p>Deployed in 2015 and revealed at ISCA 2017, the TPU's matrix unit performs 65,536 int8 multiply-adds per cycle as a systolic array, with no instruction per multiply at all.</p></div>
+<div class="np-item"><div class="np-year">2016 · Hot Chips</div><div class="np-hl">AVX-512 ships; Arm unveils "scalable" vectors</div><p>Intel's Knights Landing brings 512-bit vectors with mask registers. The same summer Arm announces SVE: code that does not know its own vector length.</p></div>
+<div class="np-item"><div class="np-year">2017 · San Jose</div><div class="np-hl">Volta's tensor cores: the instruction becomes a matrix</div><p>Each tensor core performs a 4 × 4 × 4 matrix multiply-accumulate per clock. The unit of work is no longer a lane but a tile.</p></div>
+<div class="np-item"><div class="np-year">2020 · Kobe</div><div class="np-hl">Fugaku tops the world on 512-bit SVE</div><p>Fujitsu's A64FX, the first SVE implementation, powers the fastest supercomputer of June 2020, with no GPUs.</p></div>
+<div class="np-item"><div class="np-year">2021 · Zurich</div><div class="np-hl">RISC-V V 1.0 ratified</div><p>An open vector ISA in the Cray tradition: <code>vsetvl</code> asks the hardware how many elements it may process, and VLEN is left to each chip.</p></div>
+<div class="np-item"><div class="np-year">2022–2024 · Everywhere</div><div class="np-hl">Matrix engines in every class of chip</div><p>Hopper adds asynchronous warpgroup MMA and FP8; Intel's AMX puts tile multiplies in Xeon cores (2023); Apple's M4 exposes Arm SME (2024); Blackwell moves accumulators into dedicated tensor memory and adds FP4.</p></div>
+<div class="np-item"><div class="np-year">2024–2026 · Santa Clara</div><div class="np-hl">AVX10 promises one ISA, 512 bits on every core</div><p>After a decade of AVX-512 fragmentation, Intel's AVX10.2 specification converges the features and, after a 2024 revision, requires 512-bit support on all cores. First silicon is announced for future parts (timing unconfirmed).</p></div>
 </div>
 </div>
 
 Every row of this timeline is also in the [Vector ISA Atlas](./atlas.md), with width, masking,
 gather support, ML data types and a source per row.
-
----
 
 ## Argument 1 — Registers or memory?
 
@@ -65,8 +63,6 @@ size" on a GPU, and "Python dispatch overhead versus array size" in NumPy. Where
 fixed cost per operation, and how long must your vectors be before it disappears?</p>
 </div>
 
----
-
 ## Argument 2 — Who decides the width?
 
 | Era | Width decided by | Consequence |
@@ -82,8 +78,6 @@ compilers to target one register size. Its cost is visible in any performance li
 OpenCV and PyTorch all ship multiple compiled versions of their hot loops and pick one at run time
 (**function multi-versioning** or **CPU dispatch**). Vector-length-agnostic designs remove that cost,
 at the price of compilers and programmers not knowing $V$ at compile time ([Chapter 17](./17_architects_view.md)).
-
----
 
 ## Argument 3 — General or specialised?
 
@@ -107,7 +101,7 @@ runs on the general vector units, and how fast are they relative to the matrix u
 predict which of your kernels will port easily and which will need rewriting.</p>
 </div>
 
----
+<div class="lab" data-lab="years"></div>
 
 ## What the pendulum predicts
 
@@ -120,9 +114,7 @@ predict which of your kernels will port easily and which will need rewriting.</p
    free (Chapter 3), so FP8, FP6, FP4 and block-scaled formats are a vectorization story as much as a
    quantization one.
 
----
-
-## Key Takeaways
+## Key takeaways
 
 - Vectors began long (Cray-1, 64 elements), shrank to 64–128 bits on desktops, and are growing again in two directions: length-agnostic vectors and matrix tiles.
 - Register-based vectors beat memory-to-memory vectors because start-up cost must be amortised; the same trade-off reappears as kernel-launch and Python-dispatch overhead.
@@ -130,7 +122,7 @@ predict which of your kernels will port easily and which will need rewriting.</p
 - Matrix engines win on energy per operation but are specialised; non-matrix work increasingly sets the pace.
 - New hardware can be read with three questions: where operands live, who decides the width, and how fast the general vector units are.
 
-## Check Yourself
+## Check yourself
 
 <details class="check"><summary>Why did the STAR-100 run short vectors slower than scalar code?</summary>
 Each vector instruction streamed operands from memory and paid a long start-up latency before the first result. For short vectors that fixed cost was not amortised; the Cray-1 avoided it by keeping vectors in registers and chaining pipelines.
@@ -148,18 +140,14 @@ Attention's GEMMs speed up with each tensor-core generation, but the softmax bet
 
 | Source | Authors / Org, Year | Link | What this chapter takes from it |
 |--------|--------------------|------|--------------------------------|
-| The CRAY-1 Computer System | Russell, CACM 1978 | doi:10.1145/359327.359336 | Vector registers, vector length, chaining |
+| The CRAY-1 Computer System | Russell, CACM 1978 | [doi:10.1145/359327.359336](https://doi.org/10.1145/359327.359336) | Vector registers, vector length, chaining |
 | Computer Architecture: A Quantitative Approach, 6th ed., ch. 4 and App. G | Hennessy & Patterson, 2017 | Morgan Kaufmann | STAR-100 vs Cray-1 start-up, vector processor history |
-| Very High-Speed Computing Systems | Flynn, Proc. IEEE 1966 | doi:10.1109/PROC.1966.5273 | SIMD taxonomy |
+| Very High-Speed Computing Systems | Flynn, Proc. IEEE 1966 | [doi:10.1109/PROC.1966.5273](https://doi.org/10.1109/PROC.1966.5273) | SIMD taxonomy |
 | The Connection Machine | Hillis, MIT Press 1985 | — | Massive data parallelism |
-| MMX Technology Extension to the Intel Architecture | Peleg & Weiser, IEEE Micro 1996 | doi:10.1109/40.526921 | First desktop SIMD |
-| NVIDIA Tesla: A Unified Graphics and Computing Architecture | Lindholm et al., IEEE Micro 2008 | doi:10.1109/MM.2008.31 | SIMT |
-| In-Datacenter Performance Analysis of a Tensor Processing Unit | Jouppi et al., ISCA 2017 | arXiv:1704.04760 | Systolic matrix unit, performance per watt |
-| The ARM Scalable Vector Extension | Stephens et al., IEEE Micro 2017 | doi:10.1109/MM.2017.35 | VLA design |
+| MMX Technology Extension to the Intel Architecture | Peleg & Weiser, IEEE Micro 1996 | [doi:10.1109/40.526921](https://doi.org/10.1109/40.526921) | First desktop SIMD |
+| NVIDIA Tesla: A Unified Graphics and Computing Architecture | Lindholm et al., IEEE Micro 2008 | [doi:10.1109/MM.2008.31](https://doi.org/10.1109/MM.2008.31) | SIMT |
+| In-Datacenter Performance Analysis of a Tensor Processing Unit | Jouppi et al., ISCA 2017 | [arXiv:1704.04760](https://arxiv.org/abs/1704.04760) | Systolic matrix unit, performance per watt |
+| The ARM Scalable Vector Extension | Stephens et al., IEEE Micro 2017 | [doi:10.1109/MM.2017.35](https://doi.org/10.1109/MM.2017.35) | VLA design |
 | NVIDIA Tesla V100 GPU Architecture | NVIDIA, 2017 | whitepaper | First tensor cores |
-| Intel AVX10.2 Architecture Specification; Nova Lake press coverage | Intel 2024; secondary 2025 | intel.com; press | AVX10 convergence, 512-bit on all cores (timing unconfirmed) |
+| Intel AVX10.2 Architecture Specification; Nova Lake press coverage | Intel 2024; secondary 2025 | [intel.com](https://intel.com); press | AVX10 convergence, 512-bit on all cores (timing unconfirmed) |
 | `assets/data/isas.json` | this book | [atlas](./atlas.md) | Dates and widths for every row |
-
----
-
-**Next:** [Chapter 6 — Dependences & Aliasing: The Legality Question](./06_dependences.md) — before "is it faster?", "is it still correct?"

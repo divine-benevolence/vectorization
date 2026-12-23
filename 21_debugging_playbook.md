@@ -1,10 +1,10 @@
 ---
-title: "Chapter 21 — The Debugging & Profiling Playbook"
+title: "What went wrong?"
+tease: "four complaints, and where to look"
+dek: "It did not happen. It happened and did not help. It helped and changed the answer. It only helps on your desk. Each has its own first question."
+ten: "When a bicycle is slow, it can be the tyre, the brake, the chain or the hill. A good mechanic does not take everything apart. They ask one thing: does it roll when you push it? Then the next. Slow programs are the same. This chapter tells you what to ask first."
+try: "Turn off a lamp and let somebody find out why it is dark: the bulb, the plug, the switch, the power? They may ask only questions with yes or no."
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Chapter 21 — The Debugging & Profiling Playbook
 
 > *"Vectorization fails silently in three directions: it doesn't happen, it happens and doesn't help, or it helps and changes the answer."*
 
@@ -33,8 +33,6 @@ avx512   prefix       14     3     0     0          1     <span class="bad">recu
 </div>
 <div class="genre-caption">The cheapest diagnostic there is: disassemble and count register widths per function. No profiler or hardware counters needed. Each red line matches a slowdown measured in Chapters 7–9.</div>
 
----
-
 ## Symptom A — "It didn't vectorize"
 
 | Likely cause | Diagnostic | Fix | Chapter |
@@ -50,8 +48,6 @@ avx512   prefix       14     3     0     0          1     <span class="bad">recu
 | wrong target | binary has only `xmm` | `-march=…`, multi-versioning | [13](./13_auto_vectorization.md) |
 | Python-level loop | profiler shows time in the interpreter | array idioms, `vmap`, compile | [11](./11_array_programming.md), [12](./12_vmap.md) |
 
----
-
 ## Symptom B — "It vectorized, but it isn't faster"
 
 | Likely cause | Diagnostic | Fix | Chapter |
@@ -66,8 +62,6 @@ avx512   prefix       14     3     0     0          1     <span class="bad">recu
 | Amdahl | the loop is a small share of total time | profile the whole program | [9](./09_profitability.md) |
 | dispatch overhead | NumPy calls on tiny arrays; many small GPU kernels | bigger calls, fusion, CUDA Graphs | [11](./11_array_programming.md), [12](./12_vmap.md) |
 | frequency reduction | lower clocks under 512-bit load (older parts) | measure; try 256-bit preference | [9](./09_profitability.md) |
-
----
 
 ## Symptom C — "It's faster, but the results changed"
 
@@ -90,8 +84,6 @@ worst case, and by about √n·ε·S typically. A test that compares with <code>
 final value will flake the day someone changes the vector width.</p>
 </div>
 
----
-
 ## Symptom D — "Fast in my benchmark, slow in production"
 
 | Likely cause | Diagnostic | Fix |
@@ -110,8 +102,6 @@ final value will flake the day someone changes the vector width.</p>
 will then silently take its AVX2 or SSE path on hardware that has AVX-512. Log the dispatch level at startup,
 as you would log the library version.</p>
 </div>
-
----
 
 ## The tool atlas
 
@@ -135,8 +125,6 @@ team have <em>no</em> tool for today? For many ML teams it is question 3, "how d
 looks at strides, layouts or sectors per request until a kernel is mysteriously slow.</p>
 </div>
 
----
-
 ## A ten-minute triage routine
 
 1. **Profile the whole program.** Is the hot spot your code, a library call, or the interpreter? (Amdahl first.)
@@ -148,9 +136,9 @@ looks at strides, layouts or sectors per request until a kernel is mysteriously 
 7. **Differential-test** against the scalar reference with tail lengths and a justified tolerance.
 8. **Re-measure** with pinning, warm-up and production sizes; record the machine.
 
----
+<div class="lab" data-lab="triage"></div>
 
-## Key Takeaways
+## Key takeaways
 
 - Organise debugging by symptom: not vectorized, vectorized but not faster, faster but different, fast only in the benchmark.
 - Compiler remarks are the first tool for symptom A; each remark maps to a chapter's mechanism.
@@ -159,7 +147,7 @@ looks at strides, layouts or sectors per request until a kernel is mysteriously 
 - Result changes after vectorization are usually expected reassociation; set tolerances from the computation, and test tails explicitly.
 - Production differs from benchmarks in CPU features, sizes, cache state, layouts, dtypes and threads; log the dispatch level.
 
-## Check Yourself
+## Check yourself
 
 <details class="check"><summary>A function's disassembly has many <code>zmm</code> instructions and also ~30 scalar <code>vaddss</code>. What do you suspect?</summary>
 An in-order floating-point reduction: the multiplies were vectorized but the additions were kept sequential to preserve IEEE semantics (like this book's AVX-512 <code>dot</code>). Allow reassociation or write partial sums.
@@ -177,15 +165,11 @@ The CPU features visible inside the VM (and which SIMD path NumPy/PyTorch/oneDNN
 
 | Source | Authors / Org, Year | Link | What this chapter takes from it |
 |--------|--------------------|------|--------------------------------|
-| Intel 64 and IA-32 Optimization Reference Manual; Intel PMU event reference (FP_ARITH_INST_RETIRED) | Intel | intel.com; perfmon-events.intel.com | Floating-point width counters |
-| Intel VTune Profiler User Guide — Vectorization and Code Insights | Intel | intel.com | Vectorization advisor |
-| LLVM `-Rpass` remarks; llvm-mca documentation | LLVM Project | llvm.org/docs | Remarks and pipeline modelling |
-| uiCA | Abel & Reineke, ICS 2022 | uica.uops.info | Throughput prediction |
-| NVIDIA Nsight Compute Kernel Profiling Guide | NVIDIA | docs.nvidia.com/nsight-compute | Memory workload and warp-state analysis |
+| Intel 64 and IA-32 Optimization Reference Manual; Intel PMU event reference (FP_ARITH_INST_RETIRED) | Intel | [intel.com](https://intel.com); [perfmon-events.intel.com](https://perfmon-events.intel.com) | Floating-point width counters |
+| Intel VTune Profiler User Guide — Vectorization and Code Insights | Intel | [intel.com](https://intel.com) | Vectorization advisor |
+| LLVM `-Rpass` remarks; llvm-mca documentation | LLVM Project | [llvm.org/docs](https://llvm.org/docs) | Remarks and pipeline modelling |
+| uiCA | Abel & Reineke, ICS 2022 | [uica.uops.info](https://uica.uops.info) | Throughput prediction |
+| NVIDIA Nsight Compute Kernel Profiling Guide | NVIDIA | [docs.nvidia.com/nsight-compute](https://docs.nvidia.com/nsight-compute) | Memory workload and warp-state analysis |
 | Accuracy and Stability of Numerical Algorithms, ch. 4 | Higham, SIAM 2002 | — | Summation error bounds for tolerances |
-| PyTorch reproducibility notes (`torch.use_deterministic_algorithms`) | PyTorch | pytorch.org/docs | Non-determinism from atomics and algorithm choice |
+| PyTorch reproducibility notes (`torch.use_deterministic_algorithms`) | PyTorch | [pytorch.org/docs](https://pytorch.org/docs) | Non-determinism from atomics and algorithm choice |
 | This book's tools | `tools/measurements/count_vector_ops.sh`, `remarks.txt`, `mca/` | [repo](https://github.com/divine-benevolence/vectorization/tree/main/tools/measurements) | Real diagnostic output |
-
----
-
-**Next:** [Chapter 22 — Questions Worth Pondering & The Decision Guide](./22_questions_worth_pondering.md) — the questions to carry into your own designs.

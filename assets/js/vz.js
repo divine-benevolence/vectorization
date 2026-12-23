@@ -7,9 +7,14 @@
 (function () {
   'use strict';
 
-  var LANE = ['#22d3ee', '#a78bfa', '#34d399', '#fbbf24', '#f472b6', '#60a5fa', '#fb923c', '#a3e635'];
-  var C = { bg: '#0b0b0b', grid: 'rgba(255,255,255,0.08)', text: '#e8e8e8', dim: '#666', mid: '#999',
-            acc: '#22d3ee', red: '#ef4444', green: '#22c55e', pink: '#f472b6', yellow: '#fbbf24', purple: '#a78bfa', blue: '#60a5fa' };
+  // Colours come from the page's theme, so the canvases follow day, night and the rest.
+  var css = null, C = {}, LANE = [];
+  function tok(n) { if (!css) css = getComputedStyle(document.documentElement); return css.getPropertyValue(n).trim() || '#888'; }
+  function al(n, a) { return 'color-mix(in srgb, ' + tok(n) + ' ' + Math.round(100 * a) + '%, transparent)'; }
+  function mx(n, a) { return 'color-mix(in srgb, ' + tok(n) + ' ' + Math.round(100 * a) + '%, ' + tok('--surface') + ')'; }
+  var TOK = { bg: '--surface', grid: '--rule', text: '--ink', dim: '--ink-4', mid: '--ink-3', acc: '--c2', red: '--c5', green: '--c3', pink: '--c6', yellow: '--c4', purple: '--c6', blue: '--c1', sunk: '--sunk', line: '--rule-2' };
+  Object.keys(TOK).forEach(function (k) { Object.defineProperty(C, k, { get: function () { return tok(TOK[k]); } }); });
+  ['--c2', '--c6', '--c3', '--c4', '--c5', '--c1', '--c7', '--c8'].forEach(function (n, i) { Object.defineProperty(LANE, i, { get: function () { return tok(n); } }); });
 
   // ------------------------------------------------------------ helpers
   function el(tag, attrs, html) {
@@ -19,7 +24,7 @@
     return e;
   }
   function canvas(w, h) {
-    var c = el('canvas'), r = window.devicePixelRatio || 1;
+    var c = el('canvas'), r = 2 * Math.min(2, window.devicePixelRatio || 1);
     c.width = w * r; c.height = h * r; c.style.width = w + 'px'; c.style.height = h + 'px';
     c.getContext('2d').setTransform(r, 0, 0, r, 0, 0);
     c._w = w; c._h = h;
@@ -30,6 +35,8 @@
     root.appendChild(el('div', { 'class': 'lab-title' }, title));
     var body = el('div', { 'class': 'lab-body' });
     root.appendChild(body);
+    var add = body.appendChild.bind(body);
+    body.appendChild = function (n) { if (n.tagName !== 'CANVAS') return add(n); var w = el('div', { 'class': 'lab-cv' }); w.appendChild(n); add(w); return n; };
     return body;
   }
   function panel(body) { var p = el('div', { 'class': 'lab-panel' }); body.appendChild(p); return p; }
@@ -44,7 +51,7 @@
   }
   function slider(parent, label, min, max, step, val) {
     var l = el('label', null, label), s = el('input', { type: 'range', min: min, max: max, step: step, value: val });
-    var out = el('span', { style: 'font-family:var(--font-mono);min-width:3.2em;display:inline-block' }, String(val));
+    var out = el('span', { style: 'font-family:var(--f-m);min-width:3.2em;display:inline-block' }, String(val));
     s.addEventListener('input', function () { out.textContent = s.value; });
     l.appendChild(s); l.appendChild(out); parent.appendChild(l); s._out = out; return s;
   }
@@ -53,7 +60,7 @@
   function hint(parent, txt) { parent.appendChild(el('div', { 'class': 'lab-hint' }, txt)); }
   function fmt(x, d) { return (x === null || x === undefined || isNaN(x)) ? '—' : Number(x).toFixed(d === undefined ? 2 : d); }
   function txt(ctx, s, x, y, color, size, align, font) {
-    ctx.fillStyle = color || C.text; ctx.font = (size || 11) + 'px ' + (font || 'JetBrains Mono, monospace');
+    ctx.fillStyle = color || C.text; ctx.font = (size || 11) + 'px ' + (font || tok('--f-ui'));
     ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
   }
   function rect(ctx, x, y, w, h, fill, stroke) {
@@ -73,7 +80,7 @@
 
   // ------------------------------------------------------------ 1. lanes: scalar vs SIMD, tail strategies (vzlab.perfmodel.tail_cost)
   function labLanes(root) {
-    var body = frame(root, 'Lab · Scalar vs SIMD — who processes which element');
+    var body = frame(root, 'Who does which number?');
     var c = canvas(560, 250); body.appendChild(c); var ctx = c.getContext('2d');
     var p = panel(body), ct = controls(p);
     var nS = slider(ct, 'n', 1, 40, 1, 27), vS = select(ct, 'lanes V', [1, 4, 8, 16], 8);
@@ -100,14 +107,14 @@
       for (var i = 0; i < Math.max(n, padTo); i++) {
         var owner = -1;
         for (var k = 0; k < done; k++) { var s = plan[k]; if (i >= s.start && i < s.start + s.len) owner = k; }
-        var fill = '#1e1e1e', isPad = i >= n;
+        var fill = C.sunk, isPad = i >= n;
         if (owner >= 0) {
           var st = plan[owner];
-          fill = st.kind === 'scalar' ? '#888' : LANE[(i - st.start) % 8];
-          if ((st.kind === 'mask' || st.kind === 'pad') && i >= n) fill = st.kind === 'mask' ? '#2a2a2a' : '#5b3a3a';
+          fill = st.kind === 'scalar' ? C.mid : LANE[(i - st.start) % 8];
+          if ((st.kind === 'mask' || st.kind === 'pad') && i >= n) fill = st.kind === 'mask' ? C.line : mx('--c5', .3);
         }
-        rect(ctx, x0 + i * cw, y0, cw - 2, 28, fill, isPad ? '#7f3b3b' : '#333');
-        if (cw > 15) txt(ctx, String(i), x0 + i * cw + (cw - 2) / 2, y0 + 14, owner >= 0 ? '#000' : C.dim, 9, 'center');
+        rect(ctx, x0 + i * cw, y0, cw - 2, 28, fill, isPad ? C.red : C.line);
+        if (cw > 15) txt(ctx, String(i), x0 + i * cw + (cw - 2) / 2, y0 + 14, owner >= 0 ? C.bg : C.dim, 9, 'center');
       }
       // instruction log
       var y = y0 + 52; txt(ctx, 'instruction stream', x0, y, C.mid, 11); y += 16;
@@ -117,7 +124,7 @@
           s.kind === 'scalar' ? 'fmadd   a[' + s.start + ']            1 lane' :
           s.kind === 'mask' ? 'vfmadd{k} a[' + s.start + '..' + (s.start + s.len - 1) + ']  mask ' + s.active + '/' + s.len :
           'vfmadd  a[' + s.start + '..' + (s.start + s.len - 1) + ']   ' + (s.len - s.active) + ' pad lanes';
-        txt(ctx, (Math.max(0, done - 7) + j + 1) + '. ' + label, x0, y + j * 16, s.kind === 'scalar' ? '#bbb' : C.acc, 11);
+        txt(ctx, (Math.max(0, done - 7) + j + 1) + '. ' + label, x0, y + j * 16, s.kind === 'scalar' ? C.mid : C.acc, 11);
       });
       var lanes = plan.reduce(function (a, s) { return a + (s.kind === 'scalar' ? 1 : s.len); }, 0);
       out.textContent = 'elements n          ' + n + '\nlanes V             ' + V +
@@ -136,7 +143,7 @@
 
   // ------------------------------------------------------------ 2. deps: dependence distance & legality (vzlab.deps)
   function labDeps(root) {
-    var body = frame(root, 'Lab · Dependence distance — may these iterations run in the same vector?');
+    var body = frame(root, 'May these turns of the loop go together?');
     var c = canvas(560, 230); body.appendChild(c); var ctx = c.getContext('2d');
     var p = panel(body), ct = controls(p);
     var rS = slider(ct, 'read  a[i + R]  R', -6, 6, 1, 0), wS = slider(ct, 'write a[i + W]  W', -6, 18, 1, 1);
@@ -160,9 +167,9 @@
     function draw() {
       var R = +rS.value, W = +wS.value, V = +vS.value, d = W - R; clear(ctx, c);
       var N = 24, cw = 22, x0 = 16, y0 = 130;
-      for (var base = 0; base < N; base += V) rect(ctx, x0 + base * cw - 2, y0 - 22, Math.min(V, N - base) * cw, 58, (base / V) % 2 ? 'rgba(34,211,238,0.06)' : 'rgba(167,139,250,0.08)');
+      for (var base = 0; base < N; base += V) rect(ctx, x0 + base * cw - 2, y0 - 22, Math.min(V, N - base) * cw, 58, (base / V) % 2 ? al('--c2', .12) : al('--c6', .12));
       for (var i = 0; i < N; i++) {
-        rect(ctx, x0 + i * cw, y0, cw - 3, 22, '#1d2a2e', '#2f4a50'); txt(ctx, String(i), x0 + i * cw + 9.5, y0 + 11, C.text, 9, 'center');
+        rect(ctx, x0 + i * cw, y0, cw - 3, 22, mx('--c2', .16), C.acc); txt(ctx, String(i), x0 + i * cw + 9.5, y0 + 11, C.text, 9, 'center');
       }
       txt(ctx, 'iterations i (shaded blocks = one vector instruction of V lanes)', x0, y0 + 50, C.mid, 10);
       if (d !== 0) for (i = 0; i < N; i++) {
@@ -184,7 +191,7 @@
 
   // ------------------------------------------------------------ 3. stride: cache lines & coalescing (vzlab.memory)
   function labStride(root) {
-    var body = frame(root, 'Lab · Stride, layout and the bytes you actually move');
+    var body = frame(root, 'What you use and what comes along');
     var c = canvas(560, 270); body.appendChild(c); var ctx = c.getContext('2d');
     var p = panel(body), ct = controls(p);
     var mS = select(ct, 'target', [['cpu', 'CPU: 64-byte cache lines, 16 accesses'], ['gpu', 'GPU warp: 32-byte sectors, 32 threads']], 'cpu');
@@ -207,10 +214,10 @@
       var shown = Math.min(nLines, rowsMax * linesPerRow);
       for (var L = 0; L < shown; L++) {
         var rx = 16 + (L % linesPerRow) * (per * cell + 6), ry = 28 + Math.floor(L / linesPerRow) * 20;
-        rect(ctx, rx - 2, ry - 2, per * cell + 3, 18, null, touched[L] ? C.acc : '#333');
+        rect(ctx, rx - 2, ry - 2, per * cell + 3, 18, null, touched[L] ? C.acc : C.line);
         for (var e = 0; e < per; e++) {
           var a = L * line + e * eb, used = addrs.indexOf(a) >= 0;
-          rect(ctx, rx + e * cell, ry, cell - 1, 14, used ? (pat === 'aos' ? LANE[[4, 3, 2][addrs.indexOf(a) % 3]] : C.acc) : (touched[L] ? '#4a585c' : '#1b1b1b'));
+          rect(ctx, rx + e * cell, ry, cell - 1, 14, used ? (pat === 'aos' ? LANE[[4, 3, 2][addrs.indexOf(a) % 3]] : C.acc) : (touched[L] ? C.line : C.sunk));
         }
       }
       if (nLines > shown) txt(ctx, '… ' + (nLines - shown) + ' more ' + (gpu ? 'sectors' : 'lines'), 16, 28 + rowsMax * 20 + 6, C.mid, 10);
@@ -228,7 +235,7 @@
 
   // ------------------------------------------------------------ 4. mask: if/else under SIMD (vzlab.perfmodel.branch_utilization)
   function labMask(root) {
-    var body = frame(root, 'Lab · Masks and divergence — both sides of the branch, every time');
+    var body = frame(root, 'Both sides of the if');
     var c = canvas(560, 260); body.appendChild(c); var ctx = c.getContext('2d');
     var p = panel(body), ct = controls(p);
     var vS = select(ct, 'lanes V', [4, 8, 16, 32], 16), pS = slider(ct, 'P(condition)', 0, 1, 0.05, 0.5);
@@ -257,8 +264,8 @@
         if (k >= rows) continue;
         var y = 24 + k * 19; txt(ctx, String(k), 14, y + 7, C.mid, 10);
         ch.forEach(function (b, i) { rect(ctx, 40 + i * cell, y, cell - 2, 14, b ? C.acc : C.pink); });
-        if (t) rect(ctx, 70 + V * cell + 10, y, 60 * t / V, 14, C.acc, '#555'); else txt(ctx, 'skipped', 70 + V * cell + 12, y + 7, C.dim, 9);
-        if (f) rect(ctx, 70 + V * cell + 90, y, 60 * f / V, 14, C.pink, '#555'); else txt(ctx, 'skipped', 70 + V * cell + 92, y + 7, C.dim, 9);
+        if (t) rect(ctx, 70 + V * cell + 10, y, 60 * t / V, 14, C.acc, C.line); else txt(ctx, 'skipped', 70 + V * cell + 12, y + 7, C.dim, 9);
+        if (f) rect(ctx, 70 + V * cell + 90, y, 60 * f / V, 14, C.pink, C.line); else txt(ctx, 'skipped', 70 + V * cell + 92, y + 7, C.dim, 9);
       }
       if (chunks > rows) txt(ctx, '… ' + (chunks - rows) + ' more chunks', 40, 24 + rows * 19 + 6, C.mid, 10);
       out.textContent = 'elements             ' + cs.length + '\nchunks of V          ' + chunks +
@@ -277,7 +284,7 @@
   var ROOF = { roofs: [['scalar', 12.9], ['SSE 128-bit', 51.7], ['AVX2 256-bit', 103.1], ['AVX-512', 185.8]],
                bw: [['L1', 314], ['L2', 137], ['L3', 39], ['DRAM', 21]] };
   function labRoofline(root) {
-    var body = frame(root, 'Lab · Roofline — when does a wider vector help?');
+    var body = frame(root, 'When does a wider vector help?');
     var c = canvas(560, 320); body.appendChild(c); var ctx = c.getContext('2d');
     var p = panel(body), ct = controls(p);
     var presets = [['0.167', 'saxpy y=ax+y (2 FLOP / 12 B)'], ['0.25', 'dot product (2 FLOP / 8 B)'], ['0.125', 'leaky ReLU (1 FLOP / 8 B)'],
@@ -301,9 +308,9 @@
       txt(ctx, 'GFLOP/s', 8, T + 4, C.mid, 9);
       var bwName = mS.value, bw = ROOF.bw.filter(function (b) { return b[0] === bwName; })[0][1];
       ROOF.bw.forEach(function (b) {
-        ctx.strokeStyle = b[0] === bwName ? '#ffffff' : 'rgba(255,255,255,0.18)'; ctx.lineWidth = b[0] === bwName ? 2 : 1;
+        ctx.strokeStyle = b[0] === bwName ? C.text : C.line; ctx.lineWidth = b[0] === bwName ? 2 : 1;
         ctx.beginPath(); ctx.moveTo(X(xmin), Y(Math.log10(b[1]) + xmin)); ctx.lineTo(X(xmax), Y(Math.log10(b[1]) + xmax)); ctx.stroke();
-        var lx = Math.log10(3 / b[1]) + 0.05; if (lx > xmin) txt(ctx, b[0], X(lx), Y(Math.log10(3)) - 8, b[0] === bwName ? '#fff' : C.dim, 9);
+        var lx = Math.log10(3 / b[1]) + 0.05; if (lx > xmin) txt(ctx, b[0], X(lx), Y(Math.log10(3)) - 8, b[0] === bwName ? C.text : C.dim, 9);
       });
       ROOF.roofs.forEach(function (r, k) {
         ctx.strokeStyle = LANE[[2, 5, 1, 0][k]]; ctx.lineWidth = 2;
@@ -328,7 +335,7 @@
 
   // ------------------------------------------------------------ 6. reduce: summation order in float32 (vzlab.reduce)
   function labReduce(root) {
-    var body = frame(root, 'Lab · Same numbers, different order, different answer');
+    var body = frame(root, 'Same numbers, other order, other answer');
     var c = canvas(560, 230); body.appendChild(c); var ctx = c.getContext('2d');
     var p = panel(body), ct = controls(p);
     var nS = select(ct, 'n', [[1000, '1 000'], [10000, '10 000'], [100000, '100 000'], [1000000, '1 000 000']], 100000);
@@ -374,7 +381,7 @@
 
   // ------------------------------------------------------------ 7. systolic: output-stationary array (vzlab.systolic)
   function labSystolic(root) {
-    var body = frame(root, 'Lab · A systolic array, one clock at a time');
+    var body = frame(root, 'A matrix engine, one tick at a time');
     var c = canvas(560, 330); body.appendChild(c); var ctx = c.getContext('2d');
     var p = panel(body), ct = controls(p);
     var sS = select(ct, 'array R×C', [3, 4], 4), kS = select(ct, 'K (reduction length)', [3, 4, 5, 6], 4);
@@ -402,19 +409,19 @@
       var R = +sS.value, K = +kS.value, cell = 52, x0 = 150, y0 = 110, i, j, k;
       for (i = 0; i < R; i++) for (j = 0; j < R; j++) {
         var kk = t - 1 - i - j, active = t > 0 && kk >= 0 && kk < K, x = x0 + j * cell, y = y0 + i * cell;
-        rect(ctx, x, y, cell - 8, cell - 8, active ? 'rgba(34,211,238,0.25)' : '#151515', active ? C.acc : '#3a3a3a');
-        txt(ctx, String(Cm[i][j]), x + (cell - 8) / 2, y + (cell - 8) / 2, active ? '#fff' : C.mid, 13, 'center');
+        rect(ctx, x, y, cell - 8, cell - 8, active ? al('--c2', .3) : C.sunk, active ? C.acc : C.line);
+        txt(ctx, String(Cm[i][j]), x + (cell - 8) / 2, y + (cell - 8) / 2, active ? C.text : C.mid, 13, 'center');
         if (active) txt(ctx, 'k=' + kk, x + (cell - 8) / 2, y + cell - 16, C.acc, 8, 'center');
       }
       // left queues of A (skewed)
       for (i = 0; i < R; i++) for (k = 0; k < K; k++) {
         var slot = k + i - t; // distance from the array edge in clocks
         if (slot < 0) continue; var xx = x0 - 22 - slot * 22;
-        if (xx < 4) continue; rect(ctx, xx, y0 + i * cell + 12, 20, 18, '#2a1f3d', '#5b4a7a'); txt(ctx, String(A[i][k]), xx + 10, y0 + i * cell + 21, C.purple, 10, 'center');
+        if (xx < 4) continue; rect(ctx, xx, y0 + i * cell + 12, 20, 18, mx('--c6', .16), C.purple); txt(ctx, String(A[i][k]), xx + 10, y0 + i * cell + 21, C.purple, 10, 'center');
       }
       for (j = 0; j < R; j++) for (k = 0; k < K; k++) {
         var sl = k + j - t; if (sl < 0) continue; var yy = y0 - 22 - sl * 20;
-        if (yy < 2) continue; rect(ctx, x0 + j * cell + 12, yy, 20, 18, '#3d2a1f', '#7a5b4a'); txt(ctx, String(B[k][j]), x0 + j * cell + 22, yy + 9, C.yellow, 10, 'center');
+        if (yy < 2) continue; rect(ctx, x0 + j * cell + 12, yy, 20, 18, mx('--c4', .16), C.yellow); txt(ctx, String(B[k][j]), x0 + j * cell + 22, yy + 9, C.yellow, 10, 'center');
       }
       txt(ctx, 'A →', 8, y0 + 14, C.purple, 11); txt(ctx, 'B ↓', x0 + R * cell + 8, 14, C.yellow, 11);
       var ok = '';
@@ -436,11 +443,11 @@
 
   // ------------------------------------------------------------ 8. broadcast: shapes (vzlab.broadcast)
   function labBroadcast(root) {
-    var body = frame(root, 'Lab · Broadcasting — right-align, then 1 stretches');
+    var body = frame(root, 'Will these shapes fit?');
     var p = el('div', { style: 'flex:1 1 100%' }); body.appendChild(p);
     var ct = controls(p);
     var aI = el('input', { type: 'text', value: '4, 1', size: 12 }), bI = el('input', { type: 'text', value: '3', size: 12 });
-    [aI, bI].forEach(function (x) { x.style.cssText = 'font:inherit;font-size:.8rem;background:var(--bg-elevated);color:var(--text-primary);border:1px solid var(--border);border-radius:4px;padding:2px 6px'; });
+    [aI, bI].forEach(function (x) { x.style.cssText = 'font:inherit;font-size:.8rem;background:var(--surface);color:var(--ink);border:1.5px solid var(--ink-3);border-radius:0;padding:.4rem .6rem'; });
     var la = el('label', null, 'shape A '); la.appendChild(aI); ct.appendChild(la);
     var lb = el('label', null, 'shape B '); lb.appendChild(bI); ct.appendChild(lb);
     var pre = select(ct, 'examples', [['', '—'], ['4, 1|3', 'column + row → outer'], ['8, 1, 6, 1|7, 1, 5', 'NumPy docs example'], ['3, 4|3', 'the classic error'],
@@ -490,7 +497,7 @@
 
   // ------------------------------------------------------------ 9. amdahl (vzlab.perfmodel.amdahl)
   function labAmdahl(root) {
-    var body = frame(root, 'Lab · Amdahl — the part you did not vectorize sets the ceiling');
+    var body = frame(root, 'The part you left alone sets the limit');
     var c = canvas(560, 260); body.appendChild(c); var ctx = c.getContext('2d');
     var p = panel(body), ct = controls(p);
     var fS = slider(ct, 'vectorizable fraction f', 0, 1, 0.01, 0.9), eS = slider(ct, 'lane efficiency', 0.1, 1, 0.05, 0.7);
@@ -512,10 +519,10 @@
       var sv = 1 / ((1 - f) + f / Math.max(1, V * e));
       ctx.fillStyle = C.yellow; ctx.beginPath(); ctx.arc(X(V), Y(sv), 4, 0, 7); ctx.fill();
       // time bars
-      var bx = 360, bw = 180; txt(ctx, 'time, before', bx, 30, C.mid, 10); rect(ctx, bx, 40, bw * (1 - f), 22, '#777'); rect(ctx, bx + bw * (1 - f), 40, bw * f, 22, C.acc);
+      var bx = 360, bw = 180; txt(ctx, 'time, before', bx, 30, C.mid, 10); rect(ctx, bx, 40, bw * (1 - f), 22, C.dim); rect(ctx, bx + bw * (1 - f), 40, bw * f, 22, C.acc);
       txt(ctx, 'time, after', bx, 90, C.mid, 10); var t2 = (1 - f) + f / Math.max(1, V * e);
-      rect(ctx, bx, 100, bw * (1 - f), 22, '#777'); rect(ctx, bx + bw * (1 - f), 100, bw * f / Math.max(1, V * e), 22, C.acc);
-      txt(ctx, 'grey: scalar part  cyan: vector part', bx, 140, C.mid, 9);
+      rect(ctx, bx, 100, bw * (1 - f), 22, C.dim); rect(ctx, bx + bw * (1 - f), 100, bw * f / Math.max(1, V * e), 22, C.acc);
+      txt(ctx, 'grey: scalar part  coloured: vector part', bx, 140, C.mid, 9);
       out.textContent = 'effective vector speedup  ' + fmt(V * e, 1) + '×\nwhole-program speedup     ' + fmt(sv, 2) + '×' +
         '\nscalar part of new time   ' + fmt(100 * (1 - f) / t2, 0) + ' %';
     }
@@ -531,13 +538,13 @@
     var kind = select(f, 'kind', [['', 'all'], ['CPU SIMD', 'CPU SIMD'], ['CPU vector-length agnostic', 'CPU VLA'], ['GPU SIMT', 'GPU SIMT'], ['matrix engine', 'matrix engine'],
       ['systolic array', 'systolic array'], ['DSP vector', 'DSP vector'], ['vector machine', 'vector machine']], '');
     var q = el('input', { type: 'text', placeholder: 'search name, vendor, types…', size: 22 });
-    q.style.cssText = 'font:inherit;font-size:.78rem;background:var(--bg-elevated);color:var(--text-primary);border:1px solid var(--border);border-radius:4px;padding:2px 6px';
+    q.style.cssText = 'font:inherit;font-size:.78rem;background:var(--surface);color:var(--ink);border:1.5px solid var(--ink-3);border-radius:0;padding:.4rem .6rem';
     f.appendChild(q);
     var c = canvas(640, 280); c.style.maxWidth = '100%'; wrapAll.appendChild(c); var ctx = c.getContext('2d');
     var tip = el('div', { 'class': 'lab-readout', style: 'min-height:3.2em;margin:.5rem 0' }, 'Hover a point.'); wrapAll.appendChild(tip);
     var wrap = el('div', { 'class': 'atlas-table-wrap' }); wrapAll.appendChild(wrap);
     var data = [], pts = [], sortKey = 'year', sortDir = 1;
-    var KC = { 'CPU SIMD': C.acc, 'CPU vector-length agnostic': C.green, 'GPU SIMT': C.purple, 'matrix engine': C.yellow, 'systolic array': '#fb923c', 'DSP vector': C.pink, 'vector machine': C.blue };
+    var KC = { 'CPU SIMD': C.acc, 'CPU vector-length agnostic': C.green, 'GPU SIMT': C.purple, 'matrix engine': C.yellow, 'systolic array': C.red, 'DSP vector': C.pink, 'vector machine': C.blue };
     function rows() {
       var s = q.value.toLowerCase();
       return data.filter(function (d) { return (!kind.value || d.kind === kind.value) && (!s || JSON.stringify(d).toLowerCase().indexOf(s) >= 0); });
@@ -553,7 +560,7 @@
       txt(ctx, 'bits processed by one instruction (log scale)', L, T - 4, C.mid, 9);
       rs.forEach(function (d) {
         var x = X(d.year), y = Y(d.width_bits); pts.push({ x: x, y: y, d: d });
-        ctx.fillStyle = KC[d.kind] || '#888'; ctx.beginPath();
+        ctx.fillStyle = KC[d.kind] || C.mid; ctx.beginPath();
         if (d.vla) { ctx.moveTo(x, y - 6); ctx.lineTo(x + 6, y); ctx.lineTo(x, y + 6); ctx.lineTo(x - 6, y); ctx.closePath(); } else ctx.arc(x, y, 5, 0, 7);
         ctx.fill();
       });
@@ -572,7 +579,7 @@
       if (best) { var d = best.d; tip.textContent = d.name + ' — ' + d.vendor + ', ' + d.year + ' (' + d.first_silicon + ')\n' + d.width_bits + ' bits · ' + d.kind + (d.matrix ? ' · ' + d.matrix : '') + '\n' + d.note + '\nsource: ' + d.source; }
     });
     [kind].forEach(function (x) { x.addEventListener('change', draw); }); q.addEventListener('input', draw);
-    var base = (window.VZ_BASEURL || '').replace(/\/$/, '');
+    var base = ((window.KIT || {}).base || '').replace(/\/$/, '');
     fetch(base + '/assets/data/isas.json').then(function (r) { return r.json(); }).then(function (j) { data = j; draw(); })
       .catch(function () { tip.textContent = 'Could not load assets/data/isas.json — open the published site, or see Appendix D for the same rows as a table.'; });
   }
@@ -585,5 +592,6 @@
       if (f) { try { f(root); } catch (e) { root.textContent = 'Lab failed to load: ' + e; } }
     });
   }
+  if (window.MutationObserver) new MutationObserver(function () { css = null; init(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

@@ -1,10 +1,10 @@
 ---
-title: "Chapter 4 — Seeing Vectors: A Visual Grammar"
+title: "Seven drawings"
+tease: "draw it before you write it"
+dek: "Each question about a slow loop has a drawing that answers it. There are seven, and you can make all of them with a pencil."
+ten: "If you want to rearrange your room, you can push the wardrobe about all day. Or you draw the room on paper and push little paper squares. The drawing shows in a minute that the door would not open any more. People who make programs fast do the same. They draw first where the numbers sit and when they move."
+try: "Draw your way to school as a map. Then draw it as a line with minutes on it. The first drawing shows you where to turn. What does only the second one show you?"
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Chapter 4 — Seeing Vectors: A Visual Grammar
 
 > *"Every vectorization bug I have fixed was visible in a drawing I had not made yet."*
 
@@ -28,8 +28,6 @@ cheaper to be wrong on paper.
 <div class="legend-item"><b>+ Mask grid</b>For every chunk of V lanes, which lanes take which side of a branch?<br>Use for: divergence, utilisation (Chapter 8).</div>
 </div>
 
----
-
 ## Drawing 1 — The register strip
 
 **Question:** what does one instruction do to each lane? **Draw:** one row per register, one box
@@ -49,8 +47,6 @@ those are where off-by-one-lane bugs live.
 the instructions next to the source line that made them; the Intel Intrinsics Guide has a
 pseudocode "Operation" box for every intrinsic, which is a register strip written as a loop.
 
----
-
 ## Drawing 2 — The iteration space
 
 **Question:** may these iterations run at the same time? **Draw:** one dot per iteration of the loop
@@ -58,7 +54,7 @@ nest (a line for one loop, a grid for two). Then draw an arrow from each iterati
 value to each iteration that later *reads* it. Iterations with no arrow between them may share a
 vector; arrows that point *within* a vector-sized chunk forbid it.
 
-<div class="fig"><img src="./assets/images/iteration_space.svg" alt="A 9 by 9 iteration grid where every point depends on its left and lower neighbours; two anti-diagonal wavefronts are highlighted as independent sets"></div>
+<div class="fig"><div role="img" aria-label="A 9 by 9 iteration grid where every point depends on its left and lower neighbours; two anti-diagonal wavefronts are highlighted as independent sets">{% include figs/iteration_space.svg %}</div></div>
 
 The figure shows the classic surprise. A two-dimensional recurrence looks unvectorizable along both
 loops, yet every *anti-diagonal* is free of internal arrows. Re-indexing the loop by $t = i + j$
@@ -70,7 +66,7 @@ the read and write offsets.
 **Tools:** polyhedral compilers (Polly in LLVM, PPCG, isl) represent exactly this picture internally;
 `clang -Rpass-analysis=loop-vectorize` reports the arrow that blocked vectorization in words.
 
----
+<div class="lab" data-lab="skew"></div>
 
 ## Drawing 3 — The memory strip
 
@@ -97,8 +93,6 @@ print(x.stride())                     # (8192, 64, 1)  -> D is contiguous: lanes
 print(x.transpose(1, 2).stride())     # (8192, 1, 64)  -> along T now; lanes along D are stride 64
 print(x[:, :, ::4].stride())          # (8192, 64, 4)  -> a view: every 4th element, 25 % useful bytes
 ```
-
----
 
 ## Drawing 4 — The piano roll
 
@@ -151,7 +145,7 @@ staircase of `=` in the first block is the latency chain drawn by a machine. The
 because loads cap the second case. **uiCA** (uops.info) and Intel VTune give similar views; on GPUs,
 Nsight Compute's *warp state* statistics are the same picture aggregated over warps.
 
----
+<div class="lab" data-lab="piano"></div>
 
 ## Drawing 5 — The roofline
 
@@ -160,7 +154,7 @@ Nsight Compute's *warp state* statistics are the same picture aggregated over wa
 line for each compute peak and a slanted line for each bandwidth. Put the kernel's dot at its
 measured intensity and speed.
 
-<div class="fig"><img src="./assets/images/roofline_measured.svg" alt="Measured roofline of one Xeon core: four flat compute roofs at 13, 52, 103 and 186 GFLOP/s, four bandwidth diagonals for L1, L2, L3 and DRAM, and six kernel points"></div>
+<div class="fig"><div role="img" aria-label="Measured roofline of one Xeon core: four flat compute roofs at 13, 52, 103 and 186 GFLOP/s, four bandwidth diagonals for L1, L2, L3 and DRAM, and six kernel points">{% include figs/roofline_measured.svg %}</div></div>
 
 This is the most important drawing in the book because it answers question 5, *is it worth it?*,
 before you write anything. A dot on a slanted line will not move up with a wider register. A dot far
@@ -168,22 +162,18 @@ below every line has a problem the roofline cannot name (latency chains, the str
 above), and the piano roll is the next drawing to make. [Chapter 9](./09_profitability.md) builds it
 from scratch and has a lab.
 
----
-
 ## Drawing 6 — The tile box
 
 **Question:** which data is reused, and where does it live while it is reused? **Draw:** the loop
 nest as a box, one axis per loop. Every point is one multiply-add. A *tile* is a sub-box; its shadows
 on the walls are the slices of each operand it needs.
 
-<div class="fig"><img src="./assets/images/gemm_tiles.svg" alt="Isometric box of M by N by K multiply-adds with one tile highlighted and its A panel, B panel and C tile projected onto the walls"></div>
+<div class="fig"><div role="img" aria-label="Isometric box of M by N by K multiply-adds with one tile highlighted and its A panel, B panel and C tile projected onto the walls">{% include figs/gemm_tiles.svg %}</div></div>
 
 The ratio of the tile's volume to its shadows is its arithmetic intensity, which is why tiling moves
 a kernel up the roofline's slanted line. The same picture explains cache blocking on CPUs, shared-memory
 tiling in CUDA, the tile shapes of tensor cores and AMX, and why FlashAttention never writes the
 $T \times T$ attention matrix to memory ([Chapter 18](./18_ml_kernels.md)).
-
----
 
 ## Drawing 7 — The shape strip
 
@@ -208,8 +198,6 @@ the threads of a GPU? The answer changes between prefill and decode, which is on
 phases get different kernels.</p>
 </div>
 
----
-
 ## Choosing the drawing
 
 | You are asking… | Draw | Then read |
@@ -222,9 +210,7 @@ phases get different kernels.</p>
 | "How should I tile this?" | tile box + roofline | [16](./16_matrix_engines.md), [18](./18_ml_kernels.md) |
 | "Which axis do I vmap / broadcast / put on threads?" | shape strip | [11](./11_array_programming.md), [12](./12_vmap.md) |
 
----
-
-## Key Takeaways
+## Key takeaways
 
 - Seven drawings cover almost every vectorization question: register strip, iteration space, memory strip, piano roll, roofline, tile box and shape strip.
 - Each drawing answers exactly one of the six questions; picking the drawing is picking the question.
@@ -233,7 +219,7 @@ phases get different kernels.</p>
 - The piano roll separates latency from throughput: four accumulators were worth 2.5× here with no change in instructions per element.
 - Tools draw most of these for you — strides, `llvm-mca`, Nsight, compiler remarks — but only if you know which picture you are asking for.
 
-## Check Yourself
+## Check yourself
 
 <details class="check"><summary>A loop is vectorized and sits on the DRAM bandwidth line of the roofline. Which drawing do you make next?</summary>
 The memory strip: the only way up is to move fewer bytes per FLOP (better layout, fewer passes through fusion, smaller types, reuse through tiling). A wider register cannot help on a slanted line.
@@ -251,13 +237,9 @@ Axis 1 (size 64), the one with stride 1. Running lanes along axis 2 would read w
 
 | Source | Authors / Org, Year | Link | What this chapter takes from it |
 |--------|--------------------|------|--------------------------------|
-| Roofline: An Insightful Visual Performance Model for Multicore Architectures | Williams, Waterman & Patterson, CACM 2009 | doi:10.1145/1498765.1498785 | The roofline drawing |
-| LLVM Machine Code Analyzer (llvm-mca) documentation | LLVM Project | llvm.org/docs/CommandGuide/llvm-mca.html | Timeline view semantics |
-| uiCA: Accurate Throughput Prediction of Basic Blocks on Recent Intel Microarchitectures | Abel & Reineke, ICS 2022 | uica.uops.info | Pipeline modelling as an alternative to llvm-mca |
-| Polly — Polyhedral optimizations for LLVM | Grosser et al., 2012 | polly.llvm.org | Iteration spaces and dependences as a compiler representation |
-| NVIDIA Nsight Compute — Kernel Profiling Guide | NVIDIA | docs.nvidia.com/nsight-compute | Sectors per request, warp state statistics |
+| Roofline: An Insightful Visual Performance Model for Multicore Architectures | Williams, Waterman & Patterson, CACM 2009 | [doi:10.1145/1498765.1498785](https://doi.org/10.1145/1498765.1498785) | The roofline drawing |
+| LLVM Machine Code Analyzer (llvm-mca) documentation | LLVM Project | [llvm.org/docs/CommandGuide/llvm-mca.html](https://llvm.org/docs/CommandGuide/llvm-mca.html) | Timeline view semantics |
+| uiCA: Accurate Throughput Prediction of Basic Blocks on Recent Intel Microarchitectures | Abel & Reineke, ICS 2022 | [uica.uops.info](https://uica.uops.info) | Pipeline modelling as an alternative to llvm-mca |
+| Polly — Polyhedral optimizations for LLVM | Grosser et al., 2012 | [polly.llvm.org](https://polly.llvm.org) | Iteration spaces and dependences as a compiler representation |
+| NVIDIA Nsight Compute — Kernel Profiling Guide | NVIDIA | [docs.nvidia.com/nsight-compute](https://docs.nvidia.com/nsight-compute) | Sectors per request, warp state statistics |
 | This book's measurements | `tools/measurements/` | [repo](https://github.com/divine-benevolence/vectorization/tree/main/tools/measurements) | `mca/dot1.txt`, `mca/dot4.txt`, `dot_accumulators_L1`, roofline figure |
-
----
-
-**Next:** [Chapter 5 — From Cray-1 to Tensor Cores](./05_history.md) — fifty years of the same bargain, told as front pages.

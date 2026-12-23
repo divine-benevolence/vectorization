@@ -1,10 +1,10 @@
 ---
-title: "Chapter 11 — Array Programming: NumPy, PyTorch & einsum"
+title: "One call for a million numbers"
+tease: "NumPy, and what a call costs"
+dek: "A call to NumPy has a price of its own, large or small. So make few calls and give each a lot to do."
+ten: "Going to the shop takes ten minutes, whether you buy one apple or a bag of fifty. If you go fifty times for one apple each, the day is gone. In Python every small sum is a walk to the shop. With NumPy you walk once and carry the whole bag. Only if you want a single apple is it silly to take the big bag along."
+try: "Clear the dinner table one thing at a time, and then with a tray. Count your walks to the kitchen."
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Chapter 11 — Array Programming: NumPy, PyTorch & einsum
 
 > *"An array library is a vector machine whose instruction is a function call. Learn its instruction set and its overhead, and you can predict every speedup."*
 
@@ -25,8 +25,6 @@ eat bandwidth, Python loops hidden behind a friendly name, and outputs too large
 <table class="sheet"><caption>x + y: shape (4, 3)</caption><tr><th></th><th>A</th><th>B</th><th>C</th></tr><tr><th>1</th><td>11</td><td>12</td><td>13</td></tr><tr><th>2</th><td>21</td><td>22</td><td>23</td></tr><tr><th>3</th><td>31</td><td>32</td><td>33</td></tr><tr><th>4</th><td>41</td><td>42</td><td>43</td></tr></table>
 </div>
 <div class="genre-caption">Broadcasting is "fill right" and "fill down" in a spreadsheet, except nothing is filled: the ghosted cells are a stride-0 view of the green ones. Only the result is materialised.</div>
-
----
 
 ## The cost model: overhead per call, cost per element
 
@@ -66,7 +64,7 @@ of elements. How many of the operations in your model's forward pass are smaller
 the ones CUDA Graphs and kernel fusion (Chapter 12) exist to rescue.</p>
 </div>
 
----
+<div class="lab" data-lab="loads"></div>
 
 ## `np.vectorize` is not vectorization
 
@@ -90,8 +88,6 @@ loop from your source, not from the execution. Vectorization in the NumPy sense 
 work runs inside one compiled call, which requires expressing it with array primitives (<code>where</code>,
 arithmetic, ufuncs, reductions, indexing).</p>
 </div>
-
----
 
 ## Broadcasting: the rule and its cost
 
@@ -135,8 +131,6 @@ If the answer is bigger than your L2 cache, look for a formulation that reduces 
 or process blocks of n at a time.</p>
 </div>
 
----
-
 ## `einsum`: the shape strip as code
 
 `einsum` names every axis with a letter. Letters that appear in the output are kept; letters that appear
@@ -158,8 +152,6 @@ and dispatch to BLAS matmuls where they can, so a well-chosen einsum *is* a tens
 Second, `"ij,ij->i"` computes a row-wise dot product without materialising `X * Y`. The companion
 `pdist_broadcast` uses exactly that to save one of its two passes.
 
----
-
 ## Temporaries: the hidden memory traffic
 
 Every intermediate in an array expression is a full array written to memory and read back:
@@ -176,8 +168,6 @@ For memory-bound elementwise chains (Chapter 9), passes *are* the runtime. The r
 | **One fused primitive** | `np.clip`, `np.where`, `torch.addcmul`, `torch.nn.functional.*` | one pass inside one kernel |
 | **Expression compiler** | `numexpr.evaluate("a*x+b")` | blocks the expression into cache-sized chunks |
 | **Graph compiler** | `torch.compile`, `jax.jit` | fuses whole chains into one generated loop ([Chapter 12](./12_vmap.md)) |
-
----
 
 ## The idiom phrasebook
 
@@ -199,8 +189,6 @@ Each row turns a loop pattern from the field guide (Chapter 2) into array primit
 
 The measured speedups for seven of these are in [Chapter 2](./02_domains.md#reading-the-temperaments).
 
----
-
 ## When the output is the problem: one-hot
 
 One-hot encoding is the clearest case of vectorized code that should not exist. The broadcast-compare
@@ -221,8 +209,6 @@ pairs, the vectorization replaced a sparse computation with a dense one. Find th
 that keeps it sparse.</p>
 </div>
 
----
-
 ## PyTorch specifics
 
 Everything above transfers, with four additions:
@@ -238,9 +224,7 @@ Everything above transfers, with four additions:
 4. **Default dtypes.** NumPy defaults to float64, PyTorch to float32. A NumPy pipeline that silently
    promotes to float64 moves twice the bytes and gets half the SIMD lanes (Chapter 3).
 
----
-
-## Key Takeaways
+## Key takeaways
 
 - An array call costs a fixed overhead (0.23 µs here) plus a per-element cost (0.3 ns in cache); below roughly 800 elements per call you mostly pay overhead.
 - `np.vectorize` is a Python loop (13.1 ms versus 12.8 ms for a list comprehension); `np.where` was 25× faster.
@@ -249,7 +233,7 @@ Everything above transfers, with four additions:
 - Every temporary in an expression is an extra pass over memory; fusing passes matters more than lanes for elementwise code.
 - When vectorized code is slower than the loop, it has usually replaced a sparse computation (gather, scatter, count) with a dense one.
 
-## Check Yourself
+## Check yourself
 
 <details class="check"><summary>What is the shape of <code>a[:, None, :] - b[None, :, :]</code> for a of shape (100, 3) and b of shape (50, 3), and how much memory does it allocate in float64?</summary>
 (100, 50, 3), 15 000 elements × 8 bytes = 120 KB. Fine here; at (10 000, 10 000, 3) it would be 2.4 GB.
@@ -271,13 +255,9 @@ Yes: <code>index_add_</code> accumulates every entry (using atomics on GPU, so f
 
 | Source | Authors / Org, Year | Link | What this chapter takes from it |
 |--------|--------------------|------|--------------------------------|
-| The NumPy array: a structure for efficient numerical computation | van der Walt, Colbert & Varoquaux, CiSE 2011 | doi:10.1109/MCSE.2011.37 | Strides, views, broadcasting as stride 0 |
-| Array programming with NumPy | Harris et al., Nature 2020 | doi:10.1038/s41586-020-2649-2 | Vectorization and broadcasting semantics |
-| NumPy documentation: `numpy.vectorize`, broadcasting, `einsum` | NumPy | numpy.org/doc | "essentially a for loop"; broadcasting rules; einsum optimisation |
-| opt_einsum — A Python package for optimizing contraction order for einsum-like expressions | Smith & Gray, JOSS 2018 | doi:10.21105/joss.00753 | Contraction-path optimisation |
-| PyTorch documentation: `Tensor.expand`, `index_add_`, `torch.gather` | PyTorch | pytorch.org/docs | Stride-0 views, accumulation semantics |
+| The NumPy array: a structure for efficient numerical computation | van der Walt, Colbert & Varoquaux, CiSE 2011 | [doi:10.1109/MCSE.2011.37](https://doi.org/10.1109/MCSE.2011.37) | Strides, views, broadcasting as stride 0 |
+| Array programming with NumPy | Harris et al., Nature 2020 | [doi:10.1038/s41586-020-2649-2](https://doi.org/10.1038/s41586-020-2649-2) | Vectorization and broadcasting semantics |
+| NumPy documentation: `numpy.vectorize`, broadcasting, `einsum` | NumPy | [numpy.org/doc](https://numpy.org/doc) | "essentially a for loop"; broadcasting rules; einsum optimisation |
+| opt_einsum — A Python package for optimizing contraction order for einsum-like expressions | Smith & Gray, JOSS 2018 | [doi:10.21105/joss.00753](https://doi.org/10.21105/joss.00753) | Contraction-path optimisation |
+| PyTorch documentation: `Tensor.expand`, `index_add_`, `torch.gather` | PyTorch | [pytorch.org/docs](https://pytorch.org/docs) | Stride-0 views, accumulation semantics |
 | This book's measurements | `tools/measurements/results.json` | [repo](https://github.com/divine-benevolence/vectorization/tree/main/tools/measurements) | `numpy_call_overhead`, `np_vectorize`, `numpy_idioms`, `pdist_python` |
-
----
-
-**Next:** [Chapter 12 — Automatic Batching: vmap, jit & Friends](./12_vmap.md) — write the function for one example; let the framework add the vector axis.

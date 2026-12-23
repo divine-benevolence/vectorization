@@ -1,10 +1,10 @@
 ---
-title: "Chapter 15 — GPUs: SIMT, Warps & Tiles"
+title: "A graphics card is a fleet"
+tease: "thirty-two seats that pretend to be people"
+dek: "On a GPU you write code for one small worker. The hardware ties 32 of them together, and they row in one boat whether you notice or not."
+ten: "On a school trip everybody is tied to a rope in groups of thirty-two. Everyone thinks they are walking alone. But when one of them stops to tie a shoe, thirty-one others stand and wait. There are hundreds of such ropes, and that is why the whole trip is so quick. You just have to see to it that nobody ties shoes."
+try: "Walk through a doorway with four friends, holding hands. Then without holding hands. Which way of walking hates narrow doors?"
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Chapter 15 — GPUs: SIMT, Warps & Tiles
 
 > *"A GPU is a vector machine that lets you pretend it is not, and charges you for every time you forget."*
 
@@ -36,8 +36,6 @@ This chapter maps the vocabulary, then shows how Triton lets you program the blo
 </div>
 <div class="genre-caption">Same bargain, opposite strategy for waiting. A CPU core hides memory latency with caches, prefetchers and out-of-order execution of one instruction stream. An SM hides it by switching among dozens of resident warps. Bars are qualitative.</div>
 
----
-
 ## The vocabulary map
 
 | CPU SIMD idea (chapter) | GPU SIMT name | What changes |
@@ -59,8 +57,6 @@ counter per thread (independent thread scheduling), which makes divergent code <
 cases, for example locks within a warp. The two sides of a branch still execute one after the other with
 partial masks. Divergence costs exactly what Chapter 8 said it costs.</p>
 </div>
-
----
 
 ## Coalescing: the memory strip with 32 lanes
 
@@ -87,8 +83,6 @@ __syncthreads();
 out[(bx + threadIdx.y) * n + by + threadIdx.x] = tile[threadIdx.x][threadIdx.y];  // coalesced
 ```
 
----
-
 ## Vectorization *inside* a thread still matters
 
 SIMT does not make per-thread vectorization obsolete. A thread that loads one `float` per instruction
@@ -104,8 +98,6 @@ reinterpret_cast<float4*>(y)[i] = v;
 
 Packed half-precision math (`half2`, `__hfma2`) does the same for arithmetic: two fp16 lanes in one
 32-bit register, one instruction.
-
----
 
 ## Warp-level reductions: shuffles instead of memory
 
@@ -123,8 +115,6 @@ __device__ float warp_sum(float v) {
 Five shuffle-add steps, no shared memory, no `__syncthreads()`. Softmax, LayerNorm and every other
 row reduction in an LLM kernel are built on this (Chapter 18). The summation order is a butterfly, so
 the result differs from a sequential sum in the last bits, just as on a CPU (Chapter 6).
-
----
 
 ## Tensor cores: the warp issues a matrix
 
@@ -148,8 +138,6 @@ thread's registers. In what sense is that still "SIMT"? Programming models lag h
 layouts and Triton's block programs exist because "one thread, one element" stopped describing the
 machine several generations ago.</p>
 </div>
-
----
 
 ## Triton: program the block, not the thread
 
@@ -178,8 +166,6 @@ rule of Chapter 10. `tl.max` and `tl.sum` compile to the warp shuffles above. `t
 to `mma`/`wgmma`. TorchInductor generates kernels in this style for most fused PyTorch operations
 (Chapter 12).
 
----
-
 ## Wave quantization: the GPU's tail
 
 A GPU runs blocks in **waves**: with $S$ streaming multiprocessors and one block per SM at a time, a
@@ -200,9 +186,9 @@ matrix dimensions in models are padded to multiples of 64 or 128.
 | **Wave quantization** | grid size not a multiple of the SM count | different tile size, split-K, stream-K or persistent kernels |
 | **Tensor-core shape alignment** | dims not multiples of 8 (fp16) or 16 (int8) | pad; NVIDIA's guide recommends these multiples, larger ones for best efficiency |
 
----
+<div class="lab" data-lab="waves"></div>
 
-## Key Takeaways
+## Key takeaways
 
 - SIMT is SIMD with the vector hidden: a warp of 32 threads is one vector instruction, and all of Chapters 3–9 apply with new names.
 - Coalescing is the memory strip for warps: contiguous fp32 per warp is 4 sectors; stride 32 is 32 sectors at 12.5 % efficiency.
@@ -211,7 +197,7 @@ matrix dimensions in models are padded to multiples of 64 or 128.
 - Tensor cores grew from warp-issued (Volta) to warpgroup (Hopper) to single-thread-issued with dedicated tensor memory (Blackwell); the tile, not the warp, is now the vector.
 - Wave quantization is the GPU's tail: 109 blocks on 108 SMs runs at about 50 % efficiency.
 
-## Check Yourself
+## Check yourself
 
 <details class="check"><summary>A kernel reads <code>A[tid * 33]</code> (fp32) for a 32-thread warp. How many 32-byte sectors?</summary>
 32: consecutive threads are 132 bytes apart, more than a sector, so each thread touches its own sector (12.5 % efficiency).
@@ -229,15 +215,11 @@ Masked-off lanes must not affect the result. −∞ never wins the max, and exp(
 
 | Source | Authors / Org, Year | Link | What this chapter takes from it |
 |--------|--------------------|------|--------------------------------|
-| CUDA C++ Programming Guide — SIMT architecture, independent thread scheduling, warp shuffle | NVIDIA | docs.nvidia.com/cuda | Warps, divergence, `__shfl_xor_sync` |
-| CUDA C++ Best Practices Guide — coalescing, shared memory bank conflicts | NVIDIA | docs.nvidia.com/cuda | Sectors, transpose with padding |
-| PTX ISA — `mma`, `wgmma`, `tcgen05` | NVIDIA | docs.nvidia.com/cuda/parallel-thread-execution | Tensor-core instruction shapes and issue granularity |
-| NVIDIA A100 / H100 architecture whitepapers; Blackwell technical brief | NVIDIA, 2020–2024 | nvidia.com | SM counts, warpgroups, TMEM |
-| CUTLASS tutorials: WGMMA and Blackwell UMMA/TMEM | Colfax Research, 2024–2025 | research.colfax-intl.com | Operand placement and single-thread MMA issue |
-| Triton: An Intermediate Language and Compiler for Tiled Neural Network Computations | Tillet, Kung & Cox, MAPL 2019 | doi:10.1145/3315508.3329973 | Block-level programming model |
-| NVIDIA Deep Learning Performance Guide — matrix multiplication background, wave quantization | NVIDIA | docs.nvidia.com/deeplearning/performance | Tile and wave quantization, alignment multiples |
-| AMD CDNA ISA reference guides | AMD | amd.com | 64-wide wavefronts, EXEC mask, MFMA |
-
----
-
-**Next:** [Chapter 16 — Matrix Engines: Systolic Arrays, Tensor Cores, AMX & SME](./16_matrix_engines.md) — inside the box where one instruction does thousands of multiply-adds.
+| CUDA C++ Programming Guide — SIMT architecture, independent thread scheduling, warp shuffle | NVIDIA | [docs.nvidia.com/cuda](https://docs.nvidia.com/cuda) | Warps, divergence, `__shfl_xor_sync` |
+| CUDA C++ Best Practices Guide — coalescing, shared memory bank conflicts | NVIDIA | [docs.nvidia.com/cuda](https://docs.nvidia.com/cuda) | Sectors, transpose with padding |
+| PTX ISA — `mma`, `wgmma`, `tcgen05` | NVIDIA | [docs.nvidia.com/cuda/parallel-thread-execution](https://docs.nvidia.com/cuda/parallel-thread-execution) | Tensor-core instruction shapes and issue granularity |
+| NVIDIA A100 / H100 architecture whitepapers; Blackwell technical brief | NVIDIA, 2020–2024 | [nvidia.com](https://nvidia.com) | SM counts, warpgroups, TMEM |
+| CUTLASS tutorials: WGMMA and Blackwell UMMA/TMEM | Colfax Research, 2024–2025 | [research.colfax-intl.com](https://research.colfax-intl.com) | Operand placement and single-thread MMA issue |
+| Triton: An Intermediate Language and Compiler for Tiled Neural Network Computations | Tillet, Kung & Cox, MAPL 2019 | [doi:10.1145/3315508.3329973](https://doi.org/10.1145/3315508.3329973) | Block-level programming model |
+| NVIDIA Deep Learning Performance Guide — matrix multiplication background, wave quantization | NVIDIA | [docs.nvidia.com/deeplearning/performance](https://docs.nvidia.com/deeplearning/performance) | Tile and wave quantization, alignment multiples |
+| AMD CDNA ISA reference guides | AMD | [amd.com](https://amd.com) | 64-wide wavefronts, EXEC mask, MFMA |

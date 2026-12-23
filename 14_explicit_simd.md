@@ -1,10 +1,10 @@
 ---
-title: "Chapter 14 — Explicit SIMD: Intrinsics, Libraries & SPMD"
+title: "Writing it by hand"
+tease: "for when you know more than the compiler"
+dek: "You can also place the numbers in their seats yourself. It is slow work, and it pays where you know something that the compiler may not assume."
+ten: "Most of the time you let the dishwasher do the dishes. But grandma's crystal glasses you wash by hand, because you know how to hold them and the machine does not. Programs have a few such glasses too: small pieces that are used billions of times. For those it is worth doing every step yourself."
+try: "Find something at home that a machine does and that somebody still does by hand now and then. What do the hands know?"
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Chapter 14 — Explicit SIMD: Intrinsics, Libraries & SPMD
 
 > *"Intrinsics are assembly with type checking. Use them where the compiler cannot see what you know, and nowhere else."*
 
@@ -46,8 +46,6 @@ you to maintain.
 </ol>
 </div>
 
----
-
 ## The intrinsic naming code
 
 Intrinsic names look arbitrary until you see the pattern. Each family encodes width, operation and
@@ -65,8 +63,6 @@ The [Intel Intrinsics Guide](https://www.intel.com/content/www/us/en/docs/intrin
 lists every x86 intrinsic with pseudocode and, for recent cores, latency and throughput. Arm's
 ACLE documentation and the RISC-V intrinsics specification play the same role.
 
----
-
 ## What hand-written code bought, measured
 
 All on one Xeon core (Emerald Rapids), fp32, n = 4096 in L1, ns per element:
@@ -77,7 +73,7 @@ All on one Xeon core (Emerald Rapids), fp32, n = 4096 in L1, ns per element:
 | **leaky ReLU** | 0.0457 (`-ffast-math`) · 0.0571 (strict) | 0.0498 | essentially a tie: the compiler did the same compare-mask-blend |
 | **strided read** (s = 4) | 0.738 | 0.772 (`vgatherdps`) | no win: memory-bound (Chapter 7) |
 
-<div class="fig"><img src="./assets/images/dot_accumulators.svg" alt="Bar chart of dot product GFLOP/s by implementation"></div>
+<div class="fig"><div role="img" aria-label="Bar chart of dot product GFLOP/s by implementation">{% include figs/dot_accumulators.svg %}</div></div>
 
 The pattern is general. Explicit SIMD wins big when you know something the compiler may not
 assume: that reassociation is fine, that a pointer is aligned, that a lookup table fits in a register,
@@ -90,8 +86,6 @@ can help those.
 What resource ran out first? Count the loads per FMA, and the load ports per cycle. Then ask how the answer
 changes for a GEMM microkernel, where one loaded value feeds many FMAs.</p>
 </div>
-
----
 
 ## Vector-length agnostic: the same loop on SVE and RISC-V V
 
@@ -140,7 +134,7 @@ a separate scalar tail loop, and an AVX-512 build would not run at all on an AVX
 vector-length agnosticism appears elsewhere: $V$ is unknown at compile time, so tile sizes, unrolling
 and shuffle patterns that depend on the exact width are harder to express ([Chapter 17](./17_architects_view.md)).
 
----
+<div class="lab" data-lab="strip"></div>
 
 ## Portable SIMD libraries
 
@@ -179,8 +173,6 @@ and compile it to whatever the target supports:
 </div>
 <div class="genre-caption">Stats are this book's judgement, not measurements. The usual winning strategy is a portable library for 95 % of a kernel and an escape hatch to intrinsics for the one instruction the library does not expose.</div>
 
----
-
 ## SPMD on SIMD: ISPC and friends
 
 CUDA's programming model, scalar code per thread with the hardware forming warps, works on CPU SIMD too.
@@ -201,8 +193,6 @@ divergence, gathers and scatters visible in the type system: a `varying` index i
 gather, and ISPC warns about it. OpenMP's `#pragma omp simd` and `declare simd` are a lighter-weight
 version of the same idea in C and C++.
 
----
-
 ## Runtime dispatch
 
 A binary built with `-march=x86-64-v4` crashes on a CPU without AVX-512. Libraries therefore build
@@ -219,8 +209,6 @@ void saxpy(int n, float a, const float *x, float *y) {
 You can see the mechanism in production libraries: `numpy.show_runtime()` lists which SIMD extensions
 NumPy found and which of its kernels use them, and `torch.backends.cpu.get_cpu_capability()` reports
 the level PyTorch dispatched to.
-
----
 
 ## Pitfalls that only explicit SIMD has
 
@@ -240,9 +228,7 @@ Both are caught by lengths like 1, 15, 16, 17 and 33, and both are invisible at 
 multiples of 64.</p>
 </div>
 
----
-
-## Key Takeaways
+## Key takeaways
 
 - Explicit SIMD comes in three levels: intrinsics, portable vector types and SPMD languages; choose the highest one that exposes the instructions you need.
 - Hand-written code wins when you encode knowledge the compiler may not assume: four accumulators gave 0.0287 ns/element versus 0.0756 for the best compiler output, with no `-ffast-math`.
@@ -251,7 +237,7 @@ multiples of 64.</p>
 - Shipping explicit SIMD means shipping dispatch: several builds chosen at run time, each needing its own tests.
 - Keep a scalar reference and test lengths around multiples of V; that is where SIMD bugs live.
 
-## Check Yourself
+## Check yourself
 
 <details class="check"><summary>Decode <code>_mm256_maskz_cvtepi8_epi32</code>.</summary>
 A 256-bit result; zero-masking (inactive lanes set to 0); convert packed signed int8 to signed int32 (sign-extending widen) — 8 int8 inputs become 8 int32 lanes.
@@ -269,15 +255,11 @@ When the kernel has non-trivial per-element control flow and you want the compil
 
 | Source | Authors / Org, Year | Link | What this chapter takes from it |
 |--------|--------------------|------|--------------------------------|
-| Intel Intrinsics Guide | Intel | intel.com/content/www/us/en/docs/intrinsics-guide | Names, semantics, latencies |
-| Arm C Language Extensions (ACLE) for SVE | Arm | developer.arm.com | `svwhilelt`, predicated loads, `_m/_z/_x` forms |
-| RISC-V Vector C intrinsics specification | RISC-V International | github.com/riscv-non-isa/rvv-intrinsic-doc | `__riscv_vsetvl`, LMUL types |
-| ispc: A SPMD Compiler for High-Performance CPU Programming | Pharr & Mark, InPar 2012 | doi:10.1109/InPar.2012.6339601 | SPMD on SIMD, uniform/varying |
-| Highway — performance-portable SIMD | Google | github.com/google/highway | Portable and scalable vectors, dynamic dispatch |
-| std::simd — merge data-parallel types from the Parallelism TS 2 (P1928) | Kretz, WG21 2023–2025 | open-std.org | Standard C++ SIMD types |
-| GCC function multi-versioning (`target_clones`) | GNU | gcc.gnu.org/onlinedocs | Runtime dispatch |
+| Intel Intrinsics Guide | Intel | [intel.com/content/www/us/en/docs/intrinsics-guide](https://intel.com/content/www/us/en/docs/intrinsics-guide) | Names, semantics, latencies |
+| Arm C Language Extensions (ACLE) for SVE | Arm | [developer.arm.com](https://developer.arm.com) | `svwhilelt`, predicated loads, `_m/_z/_x` forms |
+| RISC-V Vector C intrinsics specification | RISC-V International | [github.com/riscv-non-isa/rvv-intrinsic-doc](https://github.com/riscv-non-isa/rvv-intrinsic-doc) | `__riscv_vsetvl`, LMUL types |
+| ispc: A SPMD Compiler for High-Performance CPU Programming | Pharr & Mark, InPar 2012 | [doi:10.1109/InPar.2012.6339601](https://doi.org/10.1109/InPar.2012.6339601) | SPMD on SIMD, uniform/varying |
+| Highway — performance-portable SIMD | Google | [github.com/google/highway](https://github.com/google/highway) | Portable and scalable vectors, dynamic dispatch |
+| std::simd — merge data-parallel types from the Parallelism TS 2 (P1928) | Kretz, WG21 2023–2025 | [open-std.org](https://open-std.org) | Standard C++ SIMD types |
+| GCC function multi-versioning (`target_clones`) | GNU | [gcc.gnu.org/onlinedocs](https://gcc.gnu.org/onlinedocs) | Runtime dispatch |
 | This book's code and measurements | `code/bench/bench.c`, `code/simd/`, `results.json`, `simd_asm.txt` | [repo](https://github.com/divine-benevolence/vectorization) | Intrinsics kernels, accumulator sweep, SVE/RVV/NEON listings |
-
----
-
-**Next:** [Chapter 15 — GPUs: SIMT, Warps & Tiles](./15_gpus_simt.md) — the vector unit that pretends to be thousands of threads.

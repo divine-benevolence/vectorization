@@ -1,10 +1,10 @@
 ---
-title: "Chapter 19 — Batching: Vectorization at System Scale"
+title: "A thousand people in one boat"
+tease: "why chatbots answer in crowds"
+dek: "A chatbot reads its whole memory for every word. If a hundred people ask at once, it reads it once and gives a hundred words."
+ten: "A lighthouse keeper has to climb three hundred steps to fetch one letter from the box at the top. If you bring down one letter each time, you will climb all day. So wait a moment until a bag is full, and bring the whole bag. That is how a chatbot works for many people at once. The only price is that you sometimes wait for the bag."
+try: "Stand at a lift. Does it go at once, or does it wait for more people? What would be best for you, and what would be best for the building?"
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Chapter 19 — Batching: Vectorization at System Scale
 
 > *"The batch dimension is a vector register the size of a datacenter. The weight read is the instruction overhead it amortises."*
 
@@ -20,19 +20,17 @@ outside LLMs and with speculative decoding, which batches over the future.
 <div class="pack">
 <div class="pack-title">One batch of 6 sequences, 16 token slots each — padded vs packed</div>
 <div class="pack-row"><span class="pack-name">seq A (11)</span><span class="pack-bar" style="--n:16"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i></span><span class="pack-count">69 %</span></div>
-<div class="pack-row"><span class="pack-name">seq B (4)</span><span class="pack-bar" style="--n:16;--c:#a78bfa"><i></i><i></i><i></i><i></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i></span><span class="pack-count">25 %</span></div>
-<div class="pack-row"><span class="pack-name">seq C (16)</span><span class="pack-bar" style="--n:16;--c:#34d399"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="pack-count">100 %</span></div>
-<div class="pack-row"><span class="pack-name">seq D (7)</span><span class="pack-bar" style="--n:16;--c:#fbbf24"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i></span><span class="pack-count">44 %</span></div>
-<div class="pack-row"><span class="pack-name">seq E (9)</span><span class="pack-bar" style="--n:16;--c:#f472b6"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i></span><span class="pack-count">56 %</span></div>
-<div class="pack-row"><span class="pack-name">seq F (5)</span><span class="pack-bar" style="--n:16;--c:#60a5fa"><i></i><i></i><i></i><i></i><i></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i></span><span class="pack-count">31 %</span></div>
-<div class="pack-row"><span class="pack-name">packed row 1</span><span class="pack-bar" style="--n:16"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i style="--c:#a78bfa"></i><i style="--c:#a78bfa"></i><i style="--c:#a78bfa"></i><i style="--c:#a78bfa"></i><i class="e"></i></span><span class="pack-count">94 %</span></div>
-<div class="pack-row"><span class="pack-name">packed row 2</span><span class="pack-bar" style="--n:16;--c:#34d399"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="pack-count">100 %</span></div>
-<div class="pack-row"><span class="pack-name">packed row 3</span><span class="pack-bar" style="--n:16;--c:#fbbf24"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i style="--c:#f472b6"></i><i style="--c:#f472b6"></i><i style="--c:#f472b6"></i><i style="--c:#f472b6"></i><i style="--c:#f472b6"></i><i style="--c:#f472b6"></i><i style="--c:#f472b6"></i><i style="--c:#f472b6"></i><i style="--c:#f472b6"></i></span><span class="pack-count">100 %</span></div>
-<div class="pack-row"><span class="pack-name">packed row 4</span><span class="pack-bar" style="--n:16;--c:#60a5fa"><i></i><i></i><i></i><i></i><i></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i></span><span class="pack-count">31 %</span></div>
+<div class="pack-row"><span class="pack-name">seq B (4)</span><span class="pack-bar" style="--n:16;--c:var(--c6)"><i></i><i></i><i></i><i></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i></span><span class="pack-count">25 %</span></div>
+<div class="pack-row"><span class="pack-name">seq C (16)</span><span class="pack-bar" style="--n:16;--c:var(--c3)"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="pack-count">100 %</span></div>
+<div class="pack-row"><span class="pack-name">seq D (7)</span><span class="pack-bar" style="--n:16;--c:var(--c4)"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i></span><span class="pack-count">44 %</span></div>
+<div class="pack-row"><span class="pack-name">seq E (9)</span><span class="pack-bar" style="--n:16;--c:var(--c5)"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i></span><span class="pack-count">56 %</span></div>
+<div class="pack-row"><span class="pack-name">seq F (5)</span><span class="pack-bar" style="--n:16;--c:var(--c1)"><i></i><i></i><i></i><i></i><i></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i></span><span class="pack-count">31 %</span></div>
+<div class="pack-row"><span class="pack-name">packed row 1</span><span class="pack-bar" style="--n:16"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i style="--c:var(--c6)"></i><i style="--c:var(--c6)"></i><i style="--c:var(--c6)"></i><i style="--c:var(--c6)"></i><i class="e"></i></span><span class="pack-count">94 %</span></div>
+<div class="pack-row"><span class="pack-name">packed row 2</span><span class="pack-bar" style="--n:16;--c:var(--c3)"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="pack-count">100 %</span></div>
+<div class="pack-row"><span class="pack-name">packed row 3</span><span class="pack-bar" style="--n:16;--c:var(--c4)"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i style="--c:var(--c5)"></i><i style="--c:var(--c5)"></i><i style="--c:var(--c5)"></i><i style="--c:var(--c5)"></i><i style="--c:var(--c5)"></i><i style="--c:var(--c5)"></i><i style="--c:var(--c5)"></i><i style="--c:var(--c5)"></i><i style="--c:var(--c5)"></i></span><span class="pack-count">100 %</span></div>
+<div class="pack-row"><span class="pack-name">packed row 4</span><span class="pack-bar" style="--n:16;--c:var(--c1)"><i></i><i></i><i></i><i></i><i></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i></span><span class="pack-count">31 %</span></div>
 </div>
 <div class="genre-caption">Padded: 52 real tokens in 96 slots (54 %). Packed into rows of 16 (sequences never split; an attention mask keeps them apart): 52 in 64 (81 %). Every empty block is a masked lane in a GEMM.</div>
-
----
 
 ## Batch size is arithmetic intensity
 
@@ -70,8 +68,6 @@ weights, becomes the dominant byte stream. Which techniques from earlier chapter
 KV quantization, paged gathers, FlashAttention-style tiling for prefill.)</p>
 </div>
 
----
-
 ## Serving: from static batches to continuous batching
 
 | Strategy | How a batch is formed | Wasted lanes come from | Systems |
@@ -88,7 +84,7 @@ Continuous batching is exactly Chapter 8's **lane refill**: when a lane (sequenc
 finishes. Static batching is the masked-until-done strategy, and its waste is the divergence of output
 lengths.
 
----
+<div class="lab" data-lab="riders"></div>
 
 ## Training: padding, bucketing and packing
 
@@ -112,7 +108,7 @@ row. It trains fine on the loss curve and quietly changes what the model learns.
 mask, which is the padding-legality rule of Chapter 10 at the system level.</p>
 </div>
 
----
+<div class="lab" data-lab="pack"></div>
 
 ## Batching beyond LLMs
 
@@ -125,8 +121,6 @@ mask, which is the padding-legality rule of Chapter 10 at the system level.</p>
 | **Hyperparameter sweeps / ensembles** | models | one batched GEMM for many small models (vmap over parameters, Chapter 12) |
 | **Embedding search** | queries | one GEMM of queries × database (the pairwise-distance problem, Chapter 20) |
 
----
-
 ## Speculative decoding: batching over the future
 
 Decode is one token per weight read. Speculative decoding (Leviathan et al., 2023; Chen et al., 2023)
@@ -136,8 +130,6 @@ raises the intensity of the large model's weight reads by about $k$ for the acce
 vectorization along the time axis, made legal by verification: the draft may be wrong, so the output
 distribution is preserved only because rejected tokens are resampled.
 
----
-
 ## The latency price
 
 Batching trades latency for throughput. By Little's law, the number of requests in the system equals
@@ -146,9 +138,7 @@ longer. Every serving system therefore has a latency target (time to first token
 token) that caps the batch. The vector analogy holds here too: a wider register does more per
 instruction, but each element waits for its whole vector.
 
----
-
-## Key Takeaways
+## Key takeaways
 
 - For a linear layer with shared weights, arithmetic intensity is approximately the number of tokens processed per weight read: batch size is intensity.
 - On an H100-class GPU the ridge is near 300 FLOP/B, so batch-1 decoding uses well under 1 % of tensor-core capability; batching fixes throughput, not latency.
@@ -157,7 +147,7 @@ instruction, but each element waits for its whole vector.
 - KV-cache reads do not amortise across a batch; they become the dominant byte stream at large batch and long context.
 - Speculative decoding vectorizes along time: verifying k drafted tokens in one pass turns k GEMVs into one small GEMM.
 
-## Check Yourself
+## Check yourself
 
 <details class="check"><summary>A 7B-parameter model in bf16 decodes at batch 1 on a GPU with 3.35 TB/s. Ignoring the KV cache, what is the best possible tokens per second?</summary>
 Each token reads all weights once: 7 × 10⁹ × 2 B = 14 GB. 3.35 TB/s / 14 GB ≈ 240 tokens/s. Batching 64 sequences gives up to ~64× the aggregate throughput while the per-token weight traffic stays the same.
@@ -175,16 +165,12 @@ Prefill is already compute-bound (thousands of tokens per weight read). Decode i
 
 | Source | Authors / Org, Year | Link | What this chapter takes from it |
 |--------|--------------------|------|--------------------------------|
-| Orca: A Distributed Serving System for Transformer-Based Generative Models | Yu et al., OSDI 2022 | usenix.org | Iteration-level (continuous) batching |
-| Efficient Memory Management for Large Language Model Serving with PagedAttention | Kwon et al., SOSP 2023 | arXiv:2309.06180 | vLLM, paged KV cache |
-| Taming Throughput-Latency Tradeoff in LLM Inference with Sarathi-Serve | Agrawal et al., OSDI 2024 | arXiv:2403.02310 | Chunked prefill |
-| DistServe: Disaggregating Prefill and Decoding | Zhong et al., OSDI 2024 | arXiv:2401.09670 | Prefill/decode disaggregation |
-| Fast Inference from Transformers via Speculative Decoding | Leviathan, Kalman & Matias, ICML 2023 | arXiv:2211.17192 | Speculative decoding |
-| Accelerating Large Language Model Decoding with Speculative Sampling | Chen et al., 2023 | arXiv:2302.01318 | Speculative sampling |
-| NVIDIA H100 Tensor Core GPU datasheet | NVIDIA, 2023 | nvidia.com | bf16 dense throughput, HBM bandwidth |
-| FlashAttention-2 (variable-length API) | Dao, 2023 | arXiv:2307.08691 | Packed sequences with `cu_seqlens` |
+| Orca: A Distributed Serving System for Transformer-Based Generative Models | Yu et al., OSDI 2022 | [usenix.org](https://usenix.org) | Iteration-level (continuous) batching |
+| Efficient Memory Management for Large Language Model Serving with PagedAttention | Kwon et al., SOSP 2023 | [arXiv:2309.06180](https://arxiv.org/abs/2309.06180) | vLLM, paged KV cache |
+| Taming Throughput-Latency Tradeoff in LLM Inference with Sarathi-Serve | Agrawal et al., OSDI 2024 | [arXiv:2403.02310](https://arxiv.org/abs/2403.02310) | Chunked prefill |
+| DistServe: Disaggregating Prefill and Decoding | Zhong et al., OSDI 2024 | [arXiv:2401.09670](https://arxiv.org/abs/2401.09670) | Prefill/decode disaggregation |
+| Fast Inference from Transformers via Speculative Decoding | Leviathan, Kalman & Matias, ICML 2023 | [arXiv:2211.17192](https://arxiv.org/abs/2211.17192) | Speculative decoding |
+| Accelerating Large Language Model Decoding with Speculative Sampling | Chen et al., 2023 | [arXiv:2302.01318](https://arxiv.org/abs/2302.01318) | Speculative sampling |
+| NVIDIA H100 Tensor Core GPU datasheet | NVIDIA, 2023 | [nvidia.com](https://nvidia.com) | bf16 dense throughput, HBM bandwidth |
+| FlashAttention-2 (variable-length API) | Dao, 2023 | [arXiv:2307.08691](https://arxiv.org/abs/2307.08691) | Packed sequences with `cu_seqlens` |
 | This book's measurements | `results.json` (`amx_peak`, `saxpy_memory_levels`) | [repo](https://github.com/divine-benevolence/vectorization/tree/main/tools/measurements) | CPU ridge point with AMX |
-
----
-
-**Next:** [Chapter 20 — Hands-On: One Kernel, Eight Rungs](./20_handson_ladder.md) — climb from Python loops to AVX-512 on one problem, measuring every step.

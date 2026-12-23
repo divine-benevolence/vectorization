@@ -1,10 +1,10 @@
 ---
-title: "Chapter 6 — Dependences & Aliasing: The Legality Question"
+title: "May I change the order?"
+tease: "the one question about being right"
+dek: "Doing many things at once means doing them in another order. That is allowed only if nobody can tell the difference."
+ten: "Dominoes in a row fall one after the other, and each needs the push of the one before. You cannot let sixteen of them fall at once and call it the same thing. But sixteen people can each push over their own domino at the same moment, no problem. Before you do many things together, ask: does one of them need another?"
+try: "Put on both socks at the same time: hard, but allowed. Put on sock and shoe at the same time. What is different?"
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Chapter 6 — Dependences & Aliasing: The Legality Question
 
 > *"A compiler that refuses to vectorize your loop is not being timid. It has found an input on which the vector version gives a different answer, and it cannot prove you will never pass it."*
 
@@ -18,14 +18,12 @@ dependences the compiler cannot see, and floating-point reassociation, the depen
 a numerical choice. Two labs let you move the arrows and the summation order yourself.
 
 <div class="comic" style="--panels:4">
-<div class="panel"><span class="cap">Monday, 10:02</span><span class="who">DEV</span><div class="bubble">Why won't you vectorize <code>add(float *a, float *b, int n)</code>? It's one line!</div><span class="who">COMPILER</span><div class="bubble r">What if <code>a == b + 1</code>?</div></div>
-<div class="panel blue"><span class="who">DEV</span><div class="bubble">It never is!</div><span class="who">COMPILER</span><div class="bubble r">Then say so. I can read your types, not your mind. If they overlap, lane 1 must see what lane 0 just wrote.</div></div>
-<div class="panel pink"><span class="cap">10:07</span><div class="bubble"><code>float *restrict a,</code><br><code>const float *restrict b</code></div><span class="sfx">PROMISE!</span></div>
-<div class="panel night"><span class="who">COMPILER</span><div class="bubble r">remark: vectorized loop (vectorization width: 16)</div><span class="sfx go">VROOM</span><span class="cap">If you lied, the bug is yours now.</span></div>
+<div class="panel"><span class="cap">Monday, 10:02</span><span class="who">DEV</span><div class="bubble">Why won't you vectorize <code>add(float *a, float *b, int n)</code>? It's one line!</div><span class="who">Compiler</span><div class="bubble r">What if <code>a == b + 1</code>?</div></div>
+<div class="panel blue"><span class="who">DEV</span><div class="bubble">It never is!</div><span class="who">Compiler</span><div class="bubble r">Then say so. I can read your types, not your mind. If they overlap, lane 1 must see what lane 0 just wrote.</div></div>
+<div class="panel pink"><span class="cap">10:07</span><div class="bubble"><code>float *restrict a,</code><br><code>const float *restrict b</code></div><span class="sfx">Promise!</span></div>
+<div class="panel night"><span class="who">Compiler</span><div class="bubble r">remark: vectorized loop (vectorization width: 16)</div><span class="sfx go">VROOM</span><span class="cap">If you lied, the bug is yours now.</span></div>
 </div>
 <div class="genre-caption">The whole chapter in four panels. In practice compilers often emit a runtime overlap check instead of refusing, so <code>restrict</code> matters most when the check would be too complex or too expensive.</div>
-
----
 
 ## Three kinds of dependence
 
@@ -76,8 +74,6 @@ Compilers handle this by choosing $V \le d$ when $d$ is known. What should a vec
 (SVE, RISC-V V) do when the hardware width is unknown at compile time and $d$ is, say, 6? Hint: RISC-V's
 <code>vsetvli</code> takes a requested length.</p>
 </div>
-
----
 
 ## Aliasing: dependences you cannot see
 
@@ -137,8 +133,6 @@ special-purpose scans (<code>cumsum</code>, <code>cumprod</code>, <code>ufunc.ac
 nothing else. General recurrences need the associative-scan reformulation of Chapter 10.</p>
 </div>
 
----
-
 ## Reductions: the dependence that is really a choice
 
 `s = s + x[i]` has a distance-1 flow dependence on `s`, so by the rule above it is illegal for any
@@ -181,7 +175,7 @@ The companion code sums the same million float32 values, drawn from $\mathcal{N}
 in six orders and compares each result with the exactly rounded sum (`reduction_orders` in
 `results.json`):
 
-<div class="fig"><img src="./assets/images/reduction_orders.svg" alt="Dot plot of summation error in ulps: sequential 128, 4/8/16 lanes 84, 24 and 11, pairwise, numpy.sum and Kahan 0.1"></div>
+<div class="fig"><div role="img" aria-label="Dot plot of summation error in ulps: sequential 128, 4/8/16 lanes 84, 24 and 11, pairwise, numpy.sum and Kahan 0.1">{% include figs/reduction_orders.svg %}</div></div>
 
 The in-order sum the C source asks for is the **least** accurate. Every running total is near
 $10^{10}$, where one float32 ulp is 1024, so each addition rounds away part of a value near $10^4$.
@@ -198,8 +192,6 @@ in-order scalar sum. Compare both against a float64 or compensated (Kahan, <code
 blaming the kernel. Agreement to a few ulps relative to the <em>magnitude of the partial sums</em>, not the
 final result, is the right tolerance when terms cancel.</p>
 </div>
-
----
 
 ## Hidden dependences: calls, errno and exceptions
 
@@ -219,8 +211,6 @@ Some dependences are not on arrays at all.
   the idle lanes ([Chapter 8](./08_control_flow.md)).
 - **`volatile`, atomics and I/O** are ordering constraints by definition.
 
----
-
 ## Breaking dependences
 
 When the dependence is real, change the program, not the flags:
@@ -236,8 +226,6 @@ When the dependence is real, change the program, not the flags:
 | **Algorithm change** | in-order softmax (max pass, sum pass, divide pass) | online softmax | passes over memory (Chapter 18) |
 
 Each of these is in the [Technique Catalogue](./10_technique_catalogue.md) with its fact block.
-
----
 
 ## Testing legality yourself
 
@@ -259,9 +247,7 @@ Include lengths below the lane count and non-multiples of it (tails), overlappin
 takes several arrays, NaN and Inf if the scalar code handles them, and magnitudes that cancel. The
 `vzlab` tests do this for every pattern in the book.
 
----
-
-## Key Takeaways
+## Key takeaways
 
 - Vectorizing reorders operations; it is legal only if no observable result depends on the original order.
 - For a dependence of distance $d$, chunked vector execution is legal iff $d \le 0$ or $d \ge V$, so a loop can be legal at 128 bits and illegal at 512.
@@ -270,7 +256,7 @@ takes several arrays, NaN and Inf if the scalar code handles them, and magnitude
 - Float reductions vectorize only with permission to reassociate; the result changes (here 128 ulps off in order versus 11–84 ulps lane-split) and is usually more accurate, but never bit-identical.
 - Calls, `errno` and floating-point exceptions are hidden dependences; `-fno-math-errno` was the difference between scalar and vectorized `sqrtf` in gcc 13.
 
-## Check Yourself
+## Check yourself
 
 <details class="check"><summary>Is <code>a[i] = a[i + 3] + 1</code> vectorizable with V = 16?</summary>
 Yes. Here W = 0 and R = 3, so d = W − R = −3 ≤ 0: an anti dependence (element a[k] is read in iteration k − 3 and overwritten later, in iteration k). All loads of a chunk happen before its stores, so every lane reads the old value, exactly as the scalar loop does.
@@ -293,14 +279,10 @@ When the code relies on NaN/Inf semantics (it assumes they never occur, so <code
 | Source | Authors / Org, Year | Link | What this chapter takes from it |
 |--------|--------------------|------|--------------------------------|
 | Optimizing Compilers for Modern Architectures: A Dependence-based Approach | Allen & Kennedy, 2001 | Morgan Kaufmann | Dependence kinds, distance vectors, loop transformations |
-| The Parallel Execution of DO Loops | Lamport, CACM 1974 | doi:10.1145/360827.360844 | Early formal treatment of loop reordering legality |
-| What Every Computer Scientist Should Know About Floating-Point Arithmetic | Goldberg, ACM Computing Surveys 1991 | doi:10.1145/103162.103163 | Non-associativity of floating-point addition |
+| The Parallel Execution of DO Loops | Lamport, CACM 1974 | [doi:10.1145/360827.360844](https://doi.org/10.1145/360827.360844) | Early formal treatment of loop reordering legality |
+| What Every Computer Scientist Should Know About Floating-Point Arithmetic | Goldberg, ACM Computing Surveys 1991 | [doi:10.1145/103162.103163](https://doi.org/10.1145/103162.103163) | Non-associativity of floating-point addition |
 | Accuracy and Stability of Numerical Algorithms, 2nd ed., ch. 4 | Higham, SIAM 2002 | — | Error bounds for sequential, pairwise and compensated summation |
-| Auto-Vectorization in LLVM | LLVM Project | llvm.org/docs/Vectorizers.html | Runtime alias checks, reduction handling, remarks |
-| GCC Optimize Options (`-fassociative-math`, `-fmath-errno`, `-ftrapping-math`) | GNU | gcc.gnu.org/onlinedocs | Flags that grant reordering permission |
-| NumPy universal functions: overlap handling | NumPy | numpy.org/doc | Copy-as-if semantics for overlapping operands |
+| Auto-Vectorization in LLVM | LLVM Project | [llvm.org/docs/Vectorizers.html](https://llvm.org/docs/Vectorizers.html) | Runtime alias checks, reduction handling, remarks |
+| GCC Optimize Options (`-fassociative-math`, `-fmath-errno`, `-ftrapping-math`) | GNU | [gcc.gnu.org/onlinedocs](https://gcc.gnu.org/onlinedocs) | Flags that grant reordering permission |
+| NumPy universal functions: overlap handling | NumPy | [numpy.org/doc](https://numpy.org/doc) | Copy-as-if semantics for overlapping operands |
 | This book's code and measurements | `code/vzlab/deps.py`, `reduce.py`; `results.json` | [repo](https://github.com/divine-benevolence/vectorization) | Legality rule tests; `reduction_orders`; clang remarks in `remarks.txt` |
-
----
-
-**Next:** [Chapter 7 — Memory Is the Real Vector](./07_memory_layout.md) — legal is not the same as fast; the bytes decide.

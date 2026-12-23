@@ -1,10 +1,11 @@
 ---
-title: "Chapter 10 — The Technique Catalogue"
+title: "Forty-four tricks"
+tease: "every fast program is a handful of them"
+dek: "There are not endless ways to make a loop faster. There are about forty-four, in eight families, and they are put together like words in a sentence."
+ten: "A magician does not know a thousand tricks. They know about forty, and they mix them. First make a coin vanish, then find it behind an ear, then turn it into two. Fast programs are made like that. Once you know the forty tricks, you can look at a very clever program and say: ah, that one, then that one, then that one."
+try: "Look at a dance or a skateboard run. Try to name the single moves. How many are really different?"
+scripts: [/assets/js/blades.js]
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Chapter 10 — The Technique Catalogue
 
 > *"There are about forty tricks. Every fast kernel you will ever read is a handful of them, composed."*
 
@@ -12,67 +13,19 @@ title: "Chapter 10 — The Technique Catalogue"
 
 Every vectorization technique fits one of eight families: loop transformations, data layout, control
 flow, reductions and scans, data movement, batching, hardware primitives and algorithmic reformulation.
-This chapter lays all of them out as a periodic table, so you can see the whole space at once. It then
-deals the eighteen that matter most as trading cards, each carrying the book's fact block: when the
+This chapter hangs all of them up as [oars in a boathouse](./boathouse.md), so you can see the whole space at once. It then
+deals the twenty that matter most as trading cards, each carrying the book's fact block: when the
 technique is legal, when it pays, what it costs, where you have seen it and how it breaks. The master
 table with every row is [Appendix C](./appendix_c_technique_index.md).
 
-<div class="ptable" style="--cols:9">
-<a class="el fam-loop" href="#card-sm"><span class="el-num">1</span><span class="el-sym">Sm</span><span class="el-name">Strip-mining</span></a>
-<a class="el fam-loop" href="./appendix_c_technique_index.html"><span class="el-num">2</span><span class="el-sym">Lv</span><span class="el-name">Inner-loop vectorization</span></a>
-<a class="el fam-loop" href="./appendix_c_technique_index.html"><span class="el-num">3</span><span class="el-sym">Ov</span><span class="el-name">Outer-loop vectorization</span></a>
-<a class="el fam-loop" href="#card-ma"><span class="el-num">4</span><span class="el-sym">Ma</span><span class="el-name">Multiple accumulators</span></a>
-<a class="el fam-loop" href="#card-ix"><span class="el-num">5</span><span class="el-sym">Ix</span><span class="el-name">Loop interchange</span></a>
-<a class="el fam-loop" href="#card-fs"><span class="el-num">6</span><span class="el-sym">Fs</span><span class="el-name">Loop fusion</span></a>
-<a class="el fam-loop" href="./appendix_c_technique_index.html"><span class="el-num">7</span><span class="el-sym">Fi</span><span class="el-name">Loop fission</span></a>
-<a class="el fam-loop" href="#card-tl"><span class="el-num">8</span><span class="el-sym">Tl</span><span class="el-name">Tiling / blocking</span></a>
-<a class="el fam-loop" href="./appendix_c_technique_index.html"><span class="el-num">9</span><span class="el-sym">Sk</span><span class="el-name">Skewing (wavefront)</span></a>
-<a class="el fam-loop" href="./appendix_c_technique_index.html"><span class="el-num">10</span><span class="el-sym">Pe</span><span class="el-name">Peeling</span></a>
-<a class="el fam-loop" href="./appendix_c_technique_index.html"><span class="el-num">11</span><span class="el-sym">Uj</span><span class="el-name">Unroll-and-jam</span></a>
-<a class="el fam-data" href="#card-sa"><span class="el-num">12</span><span class="el-sym">Sa</span><span class="el-name">AoS → SoA</span></a>
-<a class="el fam-data" href="./appendix_c_technique_index.html"><span class="el-num">13</span><span class="el-sym">Ab</span><span class="el-name">AoSoA / blocked layout</span></a>
-<a class="el fam-data" href="#card-pd"><span class="el-num">14</span><span class="el-sym">Pd</span><span class="el-name">Padding</span></a>
-<a class="el fam-data" href="./appendix_c_technique_index.html"><span class="el-num">15</span><span class="el-sym">Al</span><span class="el-name">Alignment</span></a>
-<a class="el fam-data" href="./appendix_c_technique_index.html"><span class="el-num">16</span><span class="el-sym">Tr</span><span class="el-name">In-register transpose</span></a>
-<a class="el fam-data" href="./appendix_c_technique_index.html"><span class="el-num">17</span><span class="el-sym">Pk</span><span class="el-name">Panel packing</span></a>
-<a class="el fam-ctrl" href="#card-if"><span class="el-num">18</span><span class="el-sym">If</span><span class="el-name">If-conversion</span></a>
-<a class="el fam-ctrl" href="./appendix_c_technique_index.html"><span class="el-num">19</span><span class="el-sym">Mk</span><span class="el-name">Masking / predication</span></a>
-<a class="el fam-ctrl" href="#card-cp"><span class="el-num">20</span><span class="el-sym">Cp</span><span class="el-name">Compaction</span></a>
-<a class="el fam-ctrl" href="./appendix_c_technique_index.html"><span class="el-num">21</span><span class="el-sym">Bn</span><span class="el-name">Binning by branch</span></a>
-<a class="el fam-ctrl" href="./appendix_c_technique_index.html"><span class="el-num">22</span><span class="el-sym">Ff</span><span class="el-name">First-faulting loads</span></a>
-<a class="el fam-red" href="#card-rd"><span class="el-num">23</span><span class="el-sym">Rd</span><span class="el-name">Partial-sum reduction</span></a>
-<a class="el fam-red" href="./appendix_c_technique_index.html"><span class="el-num">24</span><span class="el-sym">Ht</span><span class="el-name">Horizontal tree</span></a>
-<a class="el fam-red" href="#card-sc"><span class="el-num">25</span><span class="el-sym">Sc</span><span class="el-name">Parallel scan</span></a>
-<a class="el fam-red" href="#card-hg"><span class="el-num">26</span><span class="el-sym">Hg</span><span class="el-name">Histogram privatization</span></a>
-<a class="el fam-red" href="./appendix_c_technique_index.html"><span class="el-num">27</span><span class="el-sym">Cd</span><span class="el-name">Conflict detection</span></a>
-<a class="el fam-perm" href="./appendix_c_technique_index.html"><span class="el-num">28</span><span class="el-sym">Bc</span><span class="el-name">Broadcast</span></a>
-<a class="el fam-perm" href="./appendix_c_technique_index.html"><span class="el-num">29</span><span class="el-sym">Sh</span><span class="el-name">Shuffle / permute</span></a>
-<a class="el fam-perm" href="#card-ga"><span class="el-num">30</span><span class="el-sym">Ga</span><span class="el-name">Gather / scatter</span></a>
-<a class="el fam-perm" href="#card-lu"><span class="el-num">31</span><span class="el-sym">Lu</span><span class="el-name">Shuffle lookup table</span></a>
-<a class="el fam-perm" href="./appendix_c_technique_index.html"><span class="el-num">32</span><span class="el-sym">Il</span><span class="el-name">(De)interleave</span></a>
-<a class="el fam-batch" href="#card-bt"><span class="el-num">33</span><span class="el-sym">Bt</span><span class="el-name">Batching</span></a>
-<a class="el fam-batch" href="./appendix_c_technique_index.html"><span class="el-num">34</span><span class="el-sym">Vm</span><span class="el-name">vmap</span></a>
-<a class="el fam-batch" href="./appendix_c_technique_index.html"><span class="el-num">35</span><span class="el-sym">Xi</span><span class="el-name">Across instances</span></a>
-<a class="el fam-batch" href="#card-sw"><span class="el-num">36</span><span class="el-sym">Sw</span><span class="el-name">SWAR / bit-slicing</span></a>
-<a class="el fam-hw" href="./appendix_c_technique_index.html"><span class="el-num">37</span><span class="el-sym">Mm</span><span class="el-name">Matrix-engine tiles</span></a>
-<a class="el fam-hw" href="./appendix_c_technique_index.html"><span class="el-num">38</span><span class="el-sym">Sy</span><span class="el-name">Systolic dataflow</span></a>
-<a class="el fam-hw" href="#card-wd"><span class="el-num">39</span><span class="el-sym">Wd</span><span class="el-name">Widening dot product</span></a>
-<a class="el fam-hw" href="#card-lp"><span class="el-num">40</span><span class="el-sym">Lp</span><span class="el-name">Lower precision</span></a>
-<a class="el fam-algo" href="#card-rf"><span class="el-num">41</span><span class="el-sym">Rf</span><span class="el-name">Reformulate as GEMM</span></a>
-<a class="el fam-algo" href="#card-on"><span class="el-num">42</span><span class="el-sym">On</span><span class="el-name">Online algorithm</span></a>
-<a class="el fam-algo" href="./appendix_c_technique_index.html"><span class="el-num">43</span><span class="el-sym">Px</span><span class="el-name">Polynomial math</span></a>
-<a class="el fam-algo" href="./appendix_c_technique_index.html"><span class="el-num">44</span><span class="el-sym">Sn</span><span class="el-name">Sorting network</span></a>
-</div>
-<div class="ptable-legend"><span class="fam-loop">loop transformation</span><span class="fam-data">data layout</span><span class="fam-ctrl">control flow</span><span class="fam-red">reduction &amp; scan</span><span class="fam-perm">data movement</span><span class="fam-batch">batching</span><span class="fam-hw">hardware primitive</span><span class="fam-algo">algorithmic</span></div>
+<div class="bh wide"><p>The wall needs JavaScript. The same tricks are in <a href="appendix_c_technique_index.html">appendix C</a>.</p></div>
 
-Read the table by columns of intent. **Loop** and **layout** techniques make the independent axis
+Read the wall by families. **Loop** and **layout** techniques make the independent axis
 contiguous (question 1 and 3 of Chapter 1). **Control** techniques remove decisions (question 4).
 **Reduction and scan** techniques break dependences that look fatal (question 2). **Data movement**
 techniques pay for lanes that need data from elsewhere. **Batching** finds a new axis. **Hardware**
 primitives do more per instruction. **Algorithmic** techniques change the computation into one of the
 docile species. Most kernels combine three to six; FlashAttention, for instance, is Tl + Fs + On + Rd + Mm + Lp.
-
----
 
 ## The cards
 
@@ -132,8 +85,6 @@ l' = l·e^(m−m') + e^(x−m')
 // softmax stats in ONE pass</div><div class="tc-type">Algorithmic · FlashAttention, you</div><div class="tc-text"><b>Legal when:</b> the state can be rescaled exactly (softmax, Welford variance). <b>Pays when:</b> memory-bound multi-pass code: 3 passes → 1. <b>Costs:</b> extra exp/multiply per step.</div><div class="tc-stats"><span>Payoff</span><span class="tc-bar" style="--v:.85"></span><span>Risk</span><span class="tc-bar" style="--v:.3"></span><span>Effort</span><span class="tc-bar" style="--v:.55"></span></div><div class="tc-flavor">"Carry the statistics, not the data."</div><div class="tc-foot"><span>Ch 18</span><span>seen in: FlashAttention</span></div></div></div>
 </div>
 
----
-
 ## Three techniques worth a derivation
 
 ### Parallel scan: vectorizing the unvectorizable recurrence
@@ -172,6 +123,8 @@ maps. This is the structure behind `jax.lax.associative_scan`, CUB's device scan
 scan" of state-space models such as Mamba, which run long recurrences on GPUs this way. The price is
 extra work: Hillis–Steele does $n \log_2 n$ combines instead of $n$.
 
+<div class="lab" data-lab="rounds"></div>
+
 ### Histogram: two ways around write conflicts
 
 `h[idx[i]] += 1` vectorized naively loses updates when two lanes share an index. Two fixes:
@@ -194,15 +147,13 @@ It ran at 0.0505 ns per pair-dimension versus 0.502 for the naive loop under the
 `-ffast-math` needed, because no float reduction is reordered.
 
 <div class="callout ponder"><span class="callout-title">Ponder</span>
-<p>The periodic table's columns suggest combinations that are rarely tried. Online algorithms (On) plus
+<p>The families suggest combinations that are rarely tried. Online algorithms (On) plus
 scans (Sc) gave linear-time attention variants. Batching (Bt) plus binning (Bn) gave continuous batching
 with length bucketing. Which two elements, far apart in the table, have <em>not</em> been combined in your
 area yet?</p>
 </div>
 
----
-
-## Key Takeaways
+## Key takeaways
 
 - About 44 techniques in 8 families cover practical vectorization; real kernels compose 3–6 of them.
 - Loop and layout techniques make the right axis contiguous; control techniques remove decisions; reduction and scan techniques break apparent dependences.
@@ -211,7 +162,7 @@ area yet?</p>
 - Write conflicts in scatter-adds need privatization or conflict detection; NumPy's `h[idx] += 1` silently drops duplicates.
 - Choosing a different axis (outer-loop vectorization) can remove the need for floating-point reassociation entirely.
 
-## Check Yourself
+## Check yourself
 
 <details class="check"><summary>Which techniques from the table does FlashAttention combine?</summary>
 Tiling (Tl) of Q, K, V into SRAM-sized blocks; fusion (Fs) of QKᵀ, softmax and PV into one kernel; an online softmax (On) carrying max and sum across blocks; partial-sum reductions (Rd); matrix-engine tiles (Mm) for the two GEMMs; and lower precision (Lp, fp16/bf16 inputs with fp32 accumulation).
@@ -230,15 +181,11 @@ When the padded elements can change the result: padding a max-reduction with 0 w
 | Source | Authors / Org, Year | Link | What this chapter takes from it |
 |--------|--------------------|------|--------------------------------|
 | Optimizing Compilers for Modern Architectures | Allen & Kennedy, 2001 | Morgan Kaufmann | Interchange, fusion, fission, skewing, strip-mining |
-| Prefix Sums and Their Applications | Blelloch, CMU-CS-90-190, 1990 | cs.cmu.edu | Work-efficient scan; linear recurrences as scans |
-| Data Parallel Algorithms | Hillis & Steele, CACM 1986 | doi:10.1145/7902.7903 | Log-step scan |
-| Mamba: Linear-Time Sequence Modeling with Selective State Spaces | Gu & Dao, 2023 | arXiv:2312.00752 | Hardware-aware parallel scan for SSMs |
-| FlashAttention | Dao et al., NeurIPS 2022 | arXiv:2205.14135 | Tiling + fusion + online softmax |
-| Online normalizer calculation for softmax | Milakov & Gimelshein, 2018 | arXiv:1805.02867 | The online softmax recurrence |
-| Exploiting Superword Level Parallelism with Multimedia Instruction Sets | Larsen & Amarasinghe, PLDI 2000 | doi:10.1145/349299.349320 | SLP vectorization (basis of Lv vs straight-line packing) |
-| Intel AVX-512 Conflict Detection (`vpconflictd`) | Intel SDM Vol. 2 | intel.com/sdm | Conflict-detecting scatters |
+| Prefix Sums and Their Applications | Blelloch, CMU-CS-90-190, 1990 | [cs.cmu.edu](https://cs.cmu.edu) | Work-efficient scan; linear recurrences as scans |
+| Data Parallel Algorithms | Hillis & Steele, CACM 1986 | [doi:10.1145/7902.7903](https://doi.org/10.1145/7902.7903) | Log-step scan |
+| Mamba: Linear-Time Sequence Modeling with Selective State Spaces | Gu & Dao, 2023 | [arXiv:2312.00752](https://arxiv.org/abs/2312.00752) | Hardware-aware parallel scan for SSMs |
+| FlashAttention | Dao et al., NeurIPS 2022 | [arXiv:2205.14135](https://arxiv.org/abs/2205.14135) | Tiling + fusion + online softmax |
+| Online normalizer calculation for softmax | Milakov & Gimelshein, 2018 | [arXiv:1805.02867](https://arxiv.org/abs/1805.02867) | The online softmax recurrence |
+| Exploiting Superword Level Parallelism with Multimedia Instruction Sets | Larsen & Amarasinghe, PLDI 2000 | [doi:10.1145/349299.349320](https://doi.org/10.1145/349299.349320) | SLP vectorization (basis of Lv vs straight-line packing) |
+| Intel AVX-512 Conflict Detection (`vpconflictd`) | Intel SDM Vol. 2 | [intel.com/sdm](https://intel.com/sdm) | Conflict-detecting scatters |
 | This book's code and measurements | `code/vzlab`, `results.json` | [repo](https://github.com/divine-benevolence/vectorization) | Numbers on the cards; histogram trap test |
-
----
-
-**Next:** [Chapter 11 — Array Programming: NumPy, PyTorch & einsum](./11_array_programming.md) — the first layer where you apply these techniques without writing a loop.

@@ -1,10 +1,10 @@
 ---
-title: "Chapter 16 — Matrix Engines: Systolic Arrays, Tensor Cores, AMX & SME"
+title: "From a row to a square"
+tease: "each number is used many times"
+dek: "In a vector every number is used once per order. In a square it is used again and again, and that is why AI chips are full of squares."
+ten: "Every child in the front row has a red card, every child in the side row a blue one. If they stand in pairs, each card is looked at once. Now let the red cards walk through a square of children, row by row, and the blue ones too. Every red card meets every blue one. The cards were handed out only once, and were used many times."
+try: "Write 1 to 5 along the top of a sheet and 1 to 5 down the side. Fill in the table of products. How often did you use the 3 on top, and how often did you write it?"
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Chapter 16 — Matrix Engines: Systolic Arrays, Tensor Cores, AMX & SME
 
 > *"A vector instruction reuses each operand once. A matrix instruction reuses it N times. That one factor is why every AI chip looks the way it does."*
 
@@ -20,14 +20,14 @@ systolic array by hand.
 
 <div class="blueprint">
 <svg viewBox="0 0 760 400" width="760" role="img" aria-label="Blueprint of a 4 by 4 output-stationary systolic array with skewed A inputs from the left and B inputs from the top">
-<defs><marker id="bpa" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#e3f1ff"/></marker></defs>
-<g fill="none" stroke="#e3f1ff" stroke-width="1.5">
+<defs><marker id="bpa" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="var(--ink)"/></marker></defs>
+<g fill="none" stroke="var(--ink)" stroke-width="1.5">
 <rect x="250" y="90" width="56" height="56"/><rect x="330" y="90" width="56" height="56"/><rect x="410" y="90" width="56" height="56"/><rect x="490" y="90" width="56" height="56"/>
 <rect x="250" y="170" width="56" height="56"/><rect x="330" y="170" width="56" height="56"/><rect x="410" y="170" width="56" height="56"/><rect x="490" y="170" width="56" height="56"/>
 <rect x="250" y="250" width="56" height="56"/><rect x="330" y="250" width="56" height="56"/><rect x="410" y="250" width="56" height="56"/><rect x="490" y="250" width="56" height="56"/>
 <rect x="250" y="330" width="56" height="56" stroke-dasharray="4 3"/><rect x="330" y="330" width="56" height="56" stroke-dasharray="4 3"/><rect x="410" y="330" width="56" height="56" stroke-dasharray="4 3"/><rect x="490" y="330" width="56" height="56" stroke-dasharray="4 3"/>
 </g>
-<g stroke="#e3f1ff" stroke-width="1.2" marker-end="url(#bpa)">
+<g stroke="var(--ink)" stroke-width="1.2" marker-end="url(#bpa)">
 <line x1="306" y1="118" x2="328" y2="118"/><line x1="386" y1="118" x2="408" y2="118"/><line x1="466" y1="118" x2="488" y2="118"/>
 <line x1="306" y1="198" x2="328" y2="198"/><line x1="386" y1="198" x2="408" y2="198"/><line x1="466" y1="198" x2="488" y2="198"/>
 <line x1="306" y1="278" x2="328" y2="278"/><line x1="386" y1="278" x2="408" y2="278"/><line x1="466" y1="278" x2="488" y2="278"/>
@@ -37,28 +37,26 @@ systolic array by hand.
 <line x1="215" y1="118" x2="248" y2="118"/><line x1="215" y1="198" x2="248" y2="198"/><line x1="215" y1="278" x2="248" y2="278"/>
 <line x1="278" y1="58" x2="278" y2="88"/><line x1="358" y1="58" x2="358" y2="88"/><line x1="438" y1="58" x2="438" y2="88"/><line x1="518" y1="58" x2="518" y2="88"/>
 </g>
-<g font-size="11" fill="#e3f1ff" text-anchor="middle">
+<g font-size="11" fill="var(--ink)" text-anchor="middle">
 <text x="278" y="114">× +</text><text x="358" y="114">× +</text><text x="438" y="114">× +</text><text x="518" y="114">× +</text>
 <text x="278" y="194">× +</text><text x="358" y="194">× +</text><text x="438" y="194">× +</text><text x="518" y="194">× +</text>
 <text x="278" y="274">× +</text><text x="358" y="274">× +</text><text x="438" y="274">× +</text><text x="518" y="274">× +</text>
-<text x="278" y="134" fill="#8fc3f5" font-size="9">C00</text><text x="358" y="134" fill="#8fc3f5" font-size="9">C01</text><text x="438" y="134" fill="#8fc3f5" font-size="9">C02</text><text x="518" y="134" fill="#8fc3f5" font-size="9">C03</text>
-<text x="278" y="214" fill="#8fc3f5" font-size="9">C10</text><text x="358" y="214" fill="#8fc3f5" font-size="9">C11</text><text x="438" y="214" fill="#8fc3f5" font-size="9">C12</text><text x="518" y="214" fill="#8fc3f5" font-size="9">C13</text>
-<text x="278" y="294" fill="#8fc3f5" font-size="9">C20</text><text x="358" y="294" fill="#8fc3f5" font-size="9">C21</text><text x="438" y="294" fill="#8fc3f5" font-size="9">C22</text><text x="518" y="294" fill="#8fc3f5" font-size="9">C23</text>
+<text x="278" y="134" fill="var(--ink-3)" font-size="9">C00</text><text x="358" y="134" fill="var(--ink-3)" font-size="9">C01</text><text x="438" y="134" fill="var(--ink-3)" font-size="9">C02</text><text x="518" y="134" fill="var(--ink-3)" font-size="9">C03</text>
+<text x="278" y="214" fill="var(--ink-3)" font-size="9">C10</text><text x="358" y="214" fill="var(--ink-3)" font-size="9">C11</text><text x="438" y="214" fill="var(--ink-3)" font-size="9">C12</text><text x="518" y="214" fill="var(--ink-3)" font-size="9">C13</text>
+<text x="278" y="294" fill="var(--ink-3)" font-size="9">C20</text><text x="358" y="294" fill="var(--ink-3)" font-size="9">C21</text><text x="438" y="294" fill="var(--ink-3)" font-size="9">C22</text><text x="518" y="294" fill="var(--ink-3)" font-size="9">C23</text>
 </g>
-<g font-size="10" fill="#e3f1ff" font-family="JetBrains Mono, monospace">
+<g font-size="10" fill="var(--ink)" font-family="JetBrains Mono, monospace">
 <text x="40" y="122">A row 0 →  a03 a02 a01 a00</text>
 <text x="40" y="202">A row 1 →  a13 a12 a11 a10 ·</text>
 <text x="40" y="282">A row 2 →  a23 a22 a21 a20 · ·</text>
 <text x="255" y="20">B col 0</text><text x="335" y="20">B col 1</text><text x="415" y="20">B col 2</text><text x="495" y="20">B col 3</text>
-<text x="262" y="36" fill="#8fc3f5">b00↓</text><text x="342" y="36" fill="#8fc3f5">· b01↓</text><text x="422" y="36" fill="#8fc3f5">· · b02↓</text><text x="502" y="36" fill="#8fc3f5">· · · b03↓</text>
+<text x="262" y="36" fill="var(--ink-3)">b00↓</text><text x="342" y="36" fill="var(--ink-3)">· b01↓</text><text x="422" y="36" fill="var(--ink-3)">· · b02↓</text><text x="502" y="36" fill="var(--ink-3)">· · · b03↓</text>
 </g>
-<g font-size="10" fill="#bcdcff"><text x="570" y="122">each PE per clock:</text><text x="570" y="138">c += a · b</text><text x="570" y="154">pass a → right</text><text x="570" y="170">pass b ↓ down</text><text x="570" y="200">no instruction fetch,</text><text x="570" y="216">no register file,</text><text x="570" y="232">neighbour wires only</text></g>
+<g font-size="10" fill="var(--ink-2)"><text x="570" y="122">each PE per clock:</text><text x="570" y="138">c += a · b</text><text x="570" y="154">pass a → right</text><text x="570" y="170">pass b ↓ down</text><text x="570" y="200">no instruction fetch,</text><text x="570" y="216">no register file,</text><text x="570" y="232">neighbour wires only</text></g>
 </svg>
-<div class="bp-notes">NOTE: "·" marks one clock of skew. A[i,k] and B[k,j] meet in PE(i,j) at clock t = i + j + k. Row 3 (dashed) continues the pattern. Output-stationary: C stays put; A and B flow.</div>
-<div class="bp-block"><span>DWG NO.</span><span>VZ-16</span><span>TITLE</span><span>4×4 SYSTOLIC ARRAY (OS)</span><span>SCALE</span><span>NTS</span><span>SHEET</span><span>1 OF 1</span></div>
+<div class="bp-notes">Note: "·" marks one clock of skew. a[i,k] and B[k,j] meet in PE(i,j) at clock t = i + j + k. Row 3 (dashed) continues the pattern. Output-stationary: C stays put; a and B flow.</div>
+<div class="bp-block"><span>DWG NO.</span><span>VZ-16</span><span>Title</span><span>4×4 systolic array (OS)</span><span>Scale</span><span>NTS</span><span>Sheet</span><span>1 OF 1</span></div>
 </div>
-
----
 
 ## Why matrices: operand reuse per instruction
 
@@ -84,9 +82,9 @@ vector FMA does 0.5 regardless of width. Making vectors wider buys more lanes, n
 the instruction a matrix buys reuse. This is the arithmetic-intensity argument of Chapter 9 moved inside
 one instruction, and it is the tile box of Chapter 4 at the scale of hardware.
 
-<div class="fig"><img src="./assets/images/gemm_tiles.svg" alt="Isometric GEMM iteration box with a tile and its operand panels"></div>
+<div class="fig"><div role="img" aria-label="Isometric GEMM iteration box with a tile and its operand panels">{% include figs/gemm_tiles.svg %}</div></div>
 
----
+<div class="lab" data-lab="square"></div>
 
 ## Systolic arrays
 
@@ -125,8 +123,6 @@ multiplying. What batch size would keep it busy? This is the same arithmetic as 
 of Chapters 9 and 19, seen from inside the silicon.</p>
 </div>
 
----
-
 ## Four commercial matrix engines
 
 | Engine | Shape of one operation | Dataflow / style | Operands live in | Types | Issued by |
@@ -162,8 +158,6 @@ for you; PyTorch on Sapphire/Emerald/Granite Rapids reaches AMX through oneDNN f
 convolutions. If <code>ONEDNN_VERBOSE=1</code> does not mention <code>amx</code>, your model is not using it.</p>
 </div>
 
----
-
 ## Everything around the matrix engine
 
 A matrix engine is only as fast as the vector and memory machinery that feeds it and cleans up after it:
@@ -183,9 +177,7 @@ A matrix engine is only as fast as the vector and memory machinery that feeds it
 </div>
 <div class="genre-caption">Three roofs on one core, scaled to the AMX peak. A matrix engine raises the ceiling for GEMM by an order of magnitude and does nothing for the elementwise work around it.</div>
 
----
-
-## Key Takeaways
+## Key takeaways
 
 - A vector FMA reuses each delivered operand 0.5 times regardless of width; an $N \times N$ tile operation reuses it $N/2$ times. That factor is why AI hardware is built from matrix engines.
 - Systolic arrays remove instruction fetch and register files from the inner loop; their cost is fill and drain, $K/(K+R+C-2)$ utilisation for an isolated tile.
@@ -193,7 +185,7 @@ A matrix engine is only as fast as the vector and memory machinery that feeds it
 - Measured on one Xeon core: AMX bf16 reached 2 414 GFLOP/s, 13× the AVX-512 fp32 roof, with a DRAM ridge point near 115 FLOP/B.
 - Matrix engines need vector units for layout, epilogues and all non-GEMM work; those parts set the pace once GEMM is fast.
 
-## Check Yourself
+## Check yourself
 
 <details class="check"><summary>How many MACs per input operand does a 32×32×32 tile multiply perform?</summary>
 32³ = 32 768 MACs from 2 · 32² = 2048 inputs (A and B tiles): 16 per input, i.e. N/2.
@@ -215,16 +207,12 @@ Weight-stationary keeps weights in the array, but at batch 1 each weight is used
 
 | Source | Authors / Org, Year | Link | What this chapter takes from it |
 |--------|--------------------|------|--------------------------------|
-| Why Systolic Architectures? | Kung, IEEE Computer 1982 | doi:10.1109/MC.1982.1653825 | Systolic arrays and their dataflow |
-| In-Datacenter Performance Analysis of a Tensor Processing Unit | Jouppi et al., ISCA 2017 | arXiv:1704.04760 | 256×256 weight-stationary MXU |
-| A Domain-Specific Supercomputer for Training Deep Neural Networks | Jouppi et al., CACM 2020 | doi:10.1145/3360307 | 128×128 bf16 MXUs (TPU v2/v3) |
-| Introducing Trillium (TPU v6e); SemiAnalysis InferenceX glossary | Google Cloud 2024; SemiAnalysis | cloud.google.com; semianalysis.com | Larger MXU in v6e; 256×256 for v6e/v7 (secondary, unconfirmed) |
-| Eyeriss: A Spatial Architecture for Energy-Efficient Dataflow for CNNs | Chen, Emer & Sze, ISCA 2016 | doi:10.1109/ISCA.2016.40 | Dataflow taxonomy (weight/output/input/row-stationary) |
-| Intel 64 and IA-32 SDM, Vol. 1 ch. 20 (Intel AMX); Linux kernel AMX documentation | Intel; kernel.org | intel.com/sdm; docs.kernel.org/arch/x86/xstate.html | Tile registers, TDPBF16PS semantics, arch_prctl permission |
-| Hello SME! Generating Fast Matrix Multiplication Kernels Using the Scalable Matrix Extension | Remke & Breuer, 2024 | arXiv:2409.18779 | SME on Apple M4: SVL 512, ZA tiles, FMOPA |
-| NVIDIA H100 whitepaper; PTX ISA | NVIDIA | nvidia.com; docs.nvidia.com | wgmma shapes |
+| Why Systolic Architectures? | Kung, IEEE Computer 1982 | [doi:10.1109/MC.1982.1653825](https://doi.org/10.1109/MC.1982.1653825) | Systolic arrays and their dataflow |
+| In-Datacenter Performance Analysis of a Tensor Processing Unit | Jouppi et al., ISCA 2017 | [arXiv:1704.04760](https://arxiv.org/abs/1704.04760) | 256×256 weight-stationary MXU |
+| A Domain-Specific Supercomputer for Training Deep Neural Networks | Jouppi et al., CACM 2020 | [doi:10.1145/3360307](https://doi.org/10.1145/3360307) | 128×128 bf16 MXUs (TPU v2/v3) |
+| Introducing Trillium (TPU v6e); SemiAnalysis InferenceX glossary | Google Cloud 2024; SemiAnalysis | [cloud.google.com](https://cloud.google.com); [semianalysis.com](https://semianalysis.com) | Larger MXU in v6e; 256×256 for v6e/v7 (secondary, unconfirmed) |
+| Eyeriss: A Spatial Architecture for Energy-Efficient Dataflow for CNNs | Chen, Emer & Sze, ISCA 2016 | [doi:10.1109/ISCA.2016.40](https://doi.org/10.1109/ISCA.2016.40) | Dataflow taxonomy (weight/output/input/row-stationary) |
+| Intel 64 and IA-32 SDM, Vol. 1 ch. 20 (Intel AMX); Linux kernel AMX documentation | Intel; kernel.org | [intel.com/sdm](https://intel.com/sdm); [docs.kernel.org/arch/x86/xstate.html](https://docs.kernel.org/arch/x86/xstate.html) | Tile registers, TDPBF16PS semantics, arch_prctl permission |
+| Hello SME! Generating Fast Matrix Multiplication Kernels Using the Scalable Matrix Extension | Remke & Breuer, 2024 | [arXiv:2409.18779](https://arxiv.org/abs/2409.18779) | SME on Apple M4: SVL 512, ZA tiles, FMOPA |
+| NVIDIA H100 whitepaper; PTX ISA | NVIDIA | [nvidia.com](https://nvidia.com); [docs.nvidia.com](https://docs.nvidia.com) | wgmma shapes |
 | This book's measurements | `code/bench/amx_peak.c`, `results.json` (`amx_peak`, `peak_fma`) | [repo](https://github.com/divine-benevolence/vectorization) | AMX vs AVX-512 on one core |
-
----
-
-**Next:** [Chapter 17 — The Architect's View: Designing Vector Hardware](./17_architects_view.md) — if you were designing the chip, how wide would you make it?

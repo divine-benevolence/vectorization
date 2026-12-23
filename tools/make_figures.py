@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""Generate every static figure in assets/images/ from tools/measurements/results.json.
+"""Generate every measured chart in _includes/figs/ from tools/measurements/results.json.
 
     python tools/make_figures.py
 
-Pure-Python SVG (no plotting library), dark surface to match the site. Colours come from a
-palette validated for colour-vision deficiency on the #111111 surface; every mark carries a
-<title> so hovering the SVG (opened directly) shows its value. Never hand-edit the outputs.
+Pure-Python SVG (no plotting library). The colours are the theme variables of the site, so a chart follows the reader's
+theme; every mark carries a <title> that shows its value on hover. Never hand-edit the outputs.
 """
 import json
 import math
@@ -16,14 +15,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, ".."))
 RES = json.load(open(os.path.join(HERE, "measurements", "results.json")))
 E = RES["experiments"]
-OUT = os.path.join(ROOT, "assets", "images")
+OUT = os.path.join(ROOT, "_includes", "figs")
 os.makedirs(OUT, exist_ok=True)
 
-SURF, GRID, AXIS = "#111111", "#262626", "#3a3a3a"
-T1, T2, T3 = "#e8e8e8", "#a3a3a3", "#6b6b6b"
-SERIES = ["#3987e5", "#d95926", "#199e70", "#c98500", "#d55181", "#0ca30c", "#9085e9", "#e66767"]
-FONT = "Inter, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif"
-MONO = "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+SURF, GRID, AXIS = "var(--surface)", "var(--rule)", "var(--ink-3)"
+T1, T2, T3 = "var(--ink)", "var(--ink-2)", "var(--ink-3)"
+SERIES = ["var(--c1)", "var(--c5)", "var(--c3)", "var(--c4)", "var(--c6)", "var(--c2)", "var(--c7)", "var(--c8)"]
+FONT = "var(--f-ui)"
+MONO = "var(--f-m)"
 MACHINE = "Xeon (Emerald Rapids), 1 core, gcc 13.3"
 
 
@@ -83,9 +82,9 @@ class Svg:
     def save(self, name, title, desc):
         body = "\n".join(self.parts)
         svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.w}" height="{self.h}" '
-               f'viewBox="0 0 {self.w} {self.h}" role="img" aria-labelledby="t d">\n'
-               f'<title id="t">{escape(title)}</title><desc id="d">{escape(desc)}</desc>\n'
-               f'<rect width="{self.w}" height="{self.h}" rx="10" fill="{SURF}"/>\n{body}\n</svg>\n')
+               f'viewBox="0 0 {self.w} {self.h}" aria-hidden="true">\n'
+               f''
+               f'<rect width="{self.w}" height="{self.h}" fill="{SURF}"/>\n{body}\n</svg>\n')
         with open(os.path.join(OUT, name), "w") as f:
             f.write(svg)
         print("wrote", name)
@@ -164,23 +163,23 @@ def fig_width_heatmap():
             # diverging around 1x on a log scale: blue = faster, red = slower, grey = no change
             t = max(-1.0, min(1.0, math.log2(sp) / math.log2(16)))
             if abs(math.log2(sp)) < 0.2:
-                fill = "#2b2b2b"
+                fill = "var(--sunk)"
             elif t > 0:
                 a = 0.25 + 0.75 * t
-                fill = f"rgba(57,135,229,{a:.2f})"
+                fill = f"color-mix(in srgb, var(--c1) {100 * a:.0f}%, var(--surface))"
             else:
                 a = 0.35 + 0.65 * (-t / 0.5 if -t < 0.5 else 1)
-                fill = f"rgba(230,103,103,{min(1, a):.2f})"
+                fill = f"color-mix(in srgb, var(--c5) {100 * min(1, a):.0f}%, var(--surface))"
             x = L + vi * cw
-            s.add(f'<rect x="{x + 1:.1f}" y="{y + 1:.1f}" width="{cw - 2}" height="{ch - 2}" rx="4" fill="{fill}">'
+            s.add(f'<rect x="{x + 1:.1f}" y="{y + 1:.1f}" width="{cw - 2}" height="{ch - 2}" fill="{fill}">'
                   f'<title>{escape(kname)}, {escape(vname.replace(chr(10), " "))}: {sp:.2f}× scalar ({r["ns_per_elem"]:.3f} ns/element)</title></rect>')
-            s.text(x + cw / 2, y + ch / 2 + 5, f"{sp:.1f}×", 13, "#ffffff" if t > 0.45 else T1, "middle", 600, mono=True)
+            s.text(x + cw / 2, y + ch / 2 + 5, f"{sp:.1f}×", 13, "var(--surface)" if t > 0.45 else T1, "middle", 600, mono=True)
     yb = T + len(kernels) * ch + 26
-    s.add(f'<rect x="{L}" y="{yb - 9}" width="12" height="12" rx="2" fill="rgba(57,135,229,0.9)"/>')
+    s.add(f'<rect x="{L}" y="{yb - 9}" width="12" height="12" rx="2" fill="var(--c1)"/>')
     s.text(L + 18, yb + 1, "faster than scalar", 11, T2)
-    s.add(f'<rect x="{L + 150}" y="{yb - 9}" width="12" height="12" rx="2" fill="#2b2b2b"/>')
+    s.add(f'<rect x="{L + 150}" y="{yb - 9}" width="12" height="12" rx="2" fill="var(--sunk)"/>')
     s.text(L + 168, yb + 1, "no change (not vectorized, or bound elsewhere)", 11, T2)
-    s.add(f'<rect x="{L + 460}" y="{yb - 9}" width="12" height="12" rx="2" fill="rgba(230,103,103,0.9)"/>')
+    s.add(f'<rect x="{L + 460}" y="{yb - 9}" width="12" height="12" rx="2" fill="var(--c5)"/>')
     s.text(L + 478, yb + 1, "slower than scalar", 11, T2)
     s.save("width_heatmap.svg", "Speedup over scalar for six loops across five compile targets",
            "Heatmap. saxpy reaches 9x with AVX-512; leaky ReLU vectorizes only with AVX-512 masking; the strict-IEEE "
@@ -213,7 +212,7 @@ def fig_stride():
     s.text((L + R) / 2, B + 36, "stride s (elements)", 11, T3, "middle")
     s.line(L, B, R, B, AXIS)
     # reference: cache lines per element
-    s.line(X(16), T, X(16), B, "#4a4a4a", 1)
+    s.line(X(16), T, X(16), B, "var(--ink-4)", 1)
     s.text(X(16) - 6, T + 12, "s = 16: one 64-byte line", 11, T2, "end")
     s.text(X(16) - 6, T + 27, "per element (4 of 64 B used)", 11, T2, "end")
     s.text(R + 10, Y(8.3) + 4, "≈ 8 ns", 11, T2)
@@ -333,7 +332,7 @@ def fig_roofline():
             yy = b * xx
             yy = min(max(yy, 10 ** ylo), 10 ** yhi)
             pts.append((X(yy / b), Y(yy)))
-        s.line(pts[0][0], pts[0][1], pts[1][0], pts[1][1], "#5a5a5a", 1.5)
+        s.line(pts[0][0], pts[0][1], pts[1][0], pts[1][1], "var(--ink-3)", 1.5)
         ang = math.degrees(math.atan(((B - T) / (yhi - ylo)) / ((R - L) / (xhi - xlo))))
         gy = 10 ** (yhi - 0.12)
         lx = gy / b
@@ -391,7 +390,7 @@ def fig_reduce():
         y = T + i * 36 + 16
         s.text(L - 12, y + 4, name, 12, T1, "end")
         x = L + (math.log10(max(e, 0.1)) - lo) / (hi - lo) * (R - L)
-        s.line(L, y, x, y, "#333333", 2)
+        s.line(L, y, x, y, "var(--rule-2)", 2)
         s.dot(x, y, SERIES[0] if k != "sequential" else SERIES[7], 5.5, f"{name}: {e:.1f} ulp, value {ro['results'][k]['value']:.0f}")
         s.text(x + 10, y + 4, f"{e:.1f}", 11, T2, mono=True)
     s.save("reduction_orders.svg", "Summation error by order", "Dot plot of summation error: the in-order sequential sum is furthest from "
@@ -408,14 +407,14 @@ def fig_iteration_space():
         for j in range(N):
             x, y = ox + j * step, oy - i * step
             if j > 0:
-                s.add(f'<line x1="{x - step + 6:.1f}" y1="{y:.1f}" x2="{x - 7:.1f}" y2="{y:.1f}" stroke="#4a4a4a" stroke-width="1.2" marker-end="url(#ah)"/>')
+                s.add(f'<line x1="{x - step + 6:.1f}" y1="{y:.1f}" x2="{x - 7:.1f}" y2="{y:.1f}" stroke="var(--ink-4)" stroke-width="1.2" marker-end="url(#ah)"/>')
             if i > 0:
-                s.add(f'<line x1="{x:.1f}" y1="{y + step - 6:.1f}" x2="{x:.1f}" y2="{y + 7:.1f}" stroke="#4a4a4a" stroke-width="1.2" marker-end="url(#ah)"/>')
+                s.add(f'<line x1="{x:.1f}" y1="{y + step - 6:.1f}" x2="{x:.1f}" y2="{y + 7:.1f}" stroke="var(--ink-4)" stroke-width="1.2" marker-end="url(#ah)"/>')
     for i in range(N):
         for j in range(N):
             x, y = ox + j * step, oy - i * step
             w = i + j
-            col = SERIES[w % 4] if w in (5, 6) else "#7a7a7a"
+            col = SERIES[w % 4] if w in (5, 6) else "var(--ink-3)"
             s.dot(x, y, col, 4.5 if w in (5, 6) else 3.5, f"iteration (i={i}, j={j}), wavefront {w}")
     for w in (5, 6):
         x1, y1 = ox + 0, oy - w * step
@@ -425,7 +424,7 @@ def fig_iteration_space():
     s.text(ox - 30, oy - (N - 1) * step / 2, "i", 14, T1, weight=600)
     s.text(ox + (N - 1) * step / 2, oy + 30, "j", 14, T1, weight=600)
     s.add('<defs><marker id="ah" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">'
-          '<path d="M0,0 L6,3 L0,6 Z" fill="#4a4a4a"/></marker></defs>')
+          '<path d="M0,0 L6,3 L0,6 Z" fill="var(--ink-4)"/></marker></defs>')
     tx = 470
     notes = [("Rows (fixed i, varying j)", "carry a dependence j-1 → j: not vectorizable along j."),
              ("Columns (fixed j, varying i)", "carry i-1 → i: not vectorizable along i either."),
@@ -459,23 +458,23 @@ def fig_gemm_iso():
     def P(m, n, k):
         return (ox + n * ux[0] + m * uy[0] + k * uz[0], oy + n * ux[1] + m * uy[1] + k * uz[1] - 90)
 
-    def face(pts, fill, stroke="#5a5a5a", op=1.0, title=""):
+    def face(pts, fill, stroke="var(--ink-3)", op=1.0, title=""):
         d = "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in pts) + " Z"
         s.add(f'<path d="{d}" fill="{fill}" fill-opacity="{op}" stroke="{stroke}" stroke-width="1"><title>{escape(title)}</title></path>')
 
     M, N, K = 6, 8, 6
-    face([P(0, 0, 0), P(0, N, 0), P(M, N, 0), P(M, 0, 0)], "#161616", title="the full M×N×K iteration box (bottom)")
-    face([P(0, 0, 0), P(0, 0, K), P(M, 0, K), P(M, 0, 0)], "#161616")
-    face([P(0, 0, 0), P(0, N, 0), P(0, N, K), P(0, 0, K)], "#161616")
+    face([P(0, 0, 0), P(0, N, 0), P(M, N, 0), P(M, 0, 0)], "var(--sunk)", title="the full M×N×K iteration box (bottom)")
+    face([P(0, 0, 0), P(0, 0, K), P(M, 0, K), P(M, 0, 0)], "var(--sunk)")
+    face([P(0, 0, 0), P(0, N, 0), P(0, N, K), P(0, 0, K)], "var(--sunk)")
     # the tile: m 2..4, n 3..6, k 1..4
     m0, m1, n0, n1, k0, k1 = 2, 4, 3, 6, 1, 4
-    face([P(m0, n0, k1), P(m0, n1, k1), P(m1, n1, k1), P(m1, n0, k1)], SERIES[0], "#9ec5f4", 0.85, "one tile: Mt×Nt×Kt FMAs")
-    face([P(m1, n0, k0), P(m1, n1, k0), P(m1, n1, k1), P(m1, n0, k1)], SERIES[0], "#9ec5f4", 0.55)
-    face([P(m0, n1, k0), P(m1, n1, k0), P(m1, n1, k1), P(m0, n1, k1)], SERIES[0], "#9ec5f4", 0.4)
+    face([P(m0, n0, k1), P(m0, n1, k1), P(m1, n1, k1), P(m1, n0, k1)], SERIES[0], "var(--c1)", 0.85, "one tile: Mt×Nt×Kt FMAs")
+    face([P(m1, n0, k0), P(m1, n1, k0), P(m1, n1, k1), P(m1, n0, k1)], SERIES[0], "var(--c1)", 0.55)
+    face([P(m0, n1, k0), P(m1, n1, k0), P(m1, n1, k1), P(m0, n1, k1)], SERIES[0], "var(--c1)", 0.4)
     # the A panel (m x k) projected on the n=0 wall, B panel (k x n) on the m=0 wall, C tile on the floor
-    face([P(m0, 0, k0), P(m1, 0, k0), P(m1, 0, k1), P(m0, 0, k1)], SERIES[1], "#f0a07a", 0.8, "A panel (Mt×Kt) — reused for every n in the tile")
-    face([P(0, n0, k0), P(0, n1, k0), P(0, n1, k1), P(0, n0, k1)], SERIES[2], "#7fd8b4", 0.8, "B panel (Kt×Nt) — reused for every m in the tile")
-    face([P(m0, n0, 0), P(m0, n1, 0), P(m1, n1, 0), P(m1, n0, 0)], SERIES[3], "#f3cf7a", 0.8, "C tile (Mt×Nt) — accumulates over k, stays in registers")
+    face([P(m0, 0, k0), P(m1, 0, k0), P(m1, 0, k1), P(m0, 0, k1)], SERIES[1], "var(--c5)", 0.8, "A panel (Mt×Kt) — reused for every n in the tile")
+    face([P(0, n0, k0), P(0, n1, k0), P(0, n1, k1), P(0, n0, k1)], SERIES[2], "var(--c3)", 0.8, "B panel (Kt×Nt) — reused for every m in the tile")
+    face([P(m0, n0, 0), P(m0, n1, 0), P(m1, n1, 0), P(m1, n0, 0)], SERIES[3], "var(--c4)", 0.8, "C tile (Mt×Nt) — accumulates over k, stays in registers")
     for (a, b, c), lab in (((M + 0.4, 0, 0), "m"), ((0, N + 0.4, 0), "n"), ((0, 0, K + 0.5), "k")):
         x, y = P(a, b, c)
         s.text(x, y, lab, 14, T1, "middle", 600)

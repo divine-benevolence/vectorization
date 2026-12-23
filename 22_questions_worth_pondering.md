@@ -1,10 +1,10 @@
 ---
-title: "Chapter 22 — Questions Worth Pondering & The Decision Guide"
+title: "Forty good questions"
+tease: "ask before you build"
+dek: "A quarter of an hour with the right questions saves a week of work. Here they are, on seven boards."
+ten: "Before a long journey you ask a few things. Do we have the tickets? Is it cold there? Does anybody get sick on the bus? Each question takes ten seconds. Forget one, and the whole trip can go wrong. People who make computers fast have a list like that too. This is the list."
+try: "Before you begin your next piece of homework, write down three questions that could save you from doing it twice."
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Chapter 22 — Questions Worth Pondering & The Decision Guide
 
 > *"A good optimisation starts as a good question. Most bad ones start as an answer."*
 
@@ -14,8 +14,6 @@ This chapter is the book compressed into questions, the ones experienced perform
 before writing any vector code, pinned to cork boards by theme. Each note says why the question matters
 and links to the chapter with the answer. A decision guide by starting point follows, so the questions
 turn into a first move. Print the boards, or better, take them into your next design review.
-
----
 
 ## Board 1 — Before you start
 
@@ -96,7 +94,7 @@ contradict each other (for example, "the batch is the vector" and "latency matte
 real design decision.</p>
 </div>
 
----
+<div class="lab" data-lab="deal"></div>
 
 ## The decision guide
 
@@ -115,9 +113,7 @@ Find your starting point; the first three moves are in order.
 | **A chip or accelerator design question** | characterise the workload by the six questions ([17](./17_architects_view.md)) | roofline and utilisation models from real traces | confirm a compiler and library will target the units |
 | **Results changed after vectorizing** | compare against float64 / `fsum` ([6](./06_dependences.md)) | test tails and permutations ([21](./21_debugging_playbook.md)) | document the order and tolerance |
 
----
-
-## Key Takeaways
+## Key takeaways
 
 - The six questions of Chapter 1 expand into about forty concrete questions; asking them before coding prevents most wasted vectorization work.
 - Legality and numerics questions decide correctness; data and memory questions decide whether it is faster.
@@ -125,7 +121,7 @@ Find your starting point; the first three moves are in order.
 - System questions (batching, latency, dispatch, maintenance) decide whether the speedup survives in production.
 - The decision guide turns a starting point into an ordered first three moves, each pointing at the chapter that explains it.
 
-## Check Yourself
+## Check yourself
 
 <details class="check"><summary>A colleague proposes rewriting a C++ preprocessing step with AVX-512 intrinsics. Which three questions from the boards do you ask first?</summary>
 Is it the hot spot (profile, Amdahl)? Is it memory-bound (roofline: then intrinsics will not help)? Did the compiler already vectorize it or say why not (remarks)? Then: who maintains intrinsics, and does production have AVX-512?
@@ -139,10 +135,5 @@ Board 3 (data and memory): "Am I building a dense array to express a sparse idea
 
 | Source | Authors / Org, Year | Link | What this chapter takes from it |
 |--------|--------------------|------|--------------------------------|
-| This book, Chapters 0–21 | — | [Table of contents](./README.md) | Every question links to its answer |
 | Computer Architecture: A Quantitative Approach, 6th ed. | Hennessy & Patterson, 2017 | Morgan Kaufmann | The quantitative habit behind the questions |
-| Roofline | Williams, Waterman & Patterson, CACM 2009 | doi:10.1145/1498765.1498785 | "Bytes or FLOPs first?" |
-
----
-
-**Next:** [Chapter 23 — Where to Go Next](./23_where_next.md) — the map of what to learn after vectorization.
+| Roofline | Williams, Waterman & Patterson, CACM 2009 | [doi:10.1145/1498765.1498785](https://doi.org/10.1145/1498765.1498785) | "Bytes or FLOPs first?" |

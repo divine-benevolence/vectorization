@@ -1,0 +1,66 @@
+- part: "Start here"
+  line: 0
+  pages:
+    - { title: "Home", url: / }
+    - { title: "The Big Picture", url: /big_picture }
+    - { title: "The Boathouse", url: /boathouse }
+- part: "Why bother"
+  line: 1
+  pages:
+    - { n: 0, title: "One order, many numbers", url: /00_why_vectorization }
+    - { n: 1, title: "The whole subject on one page", url: /01_grand_overview }
+    - { n: 2, title: "Ten kinds of loop", url: /02_domains }
+- part: "How a crew rows"
+  line: 2
+  pages:
+    - { n: 3, title: "A boat of 512 bits", url: /03_lanes_and_registers }
+    - { n: 4, title: "Seven drawings", url: /04_seeing_vectors }
+    - { n: 5, title: "Fifty years of wider boats", url: /05_history }
+- part: "May I, and should I?"
+  line: 3
+  pages:
+    - { n: 6, title: "May I change the order?", url: /06_dependences }
+    - { n: 7, title: "Getting the numbers on board", url: /07_memory_layout }
+    - { n: 8, title: "When not everybody has to row", url: /08_control_flow }
+    - { n: 9, title: "Is it worth it?", url: /09_profitability }
+- part: "Ways to do it"
+  line: 4
+  pages:
+    - { n: 10, title: "Forty-four tricks", url: /10_technique_catalogue }
+    - { n: 11, title: "One call for a million numbers", url: /11_array_programming }
+    - { n: 12, title: "Write it for one, run it for all", url: /12_vmap }
+    - { n: 13, title: "Asking the compiler", url: /13_auto_vectorization }
+    - { n: 14, title: "Writing it by hand", url: /14_explicit_simd }
+- part: "Bigger boats"
+  line: 5
+  pages:
+    - { n: 15, title: "A graphics card is a fleet", url: /15_gpus_simt }
+    - { n: 16, title: "From a row to a square", url: /16_matrix_engines }
+    - { n: 17, title: "If you were building the chip", url: /17_architects_view }
+- part: "In real models"
+  line: 6
+  pages:
+    - { n: 18, title: "Inside a language model", url: /18_ml_kernels }
+    - { n: 19, title: "A thousand people in one boat", url: /19_batching_systems }
+- part: "Your turn"
+  line: 7
+  pages:
+    - { n: 20, title: "One problem, eight tries", url: /20_handson_ladder }
+    - { n: 21, title: "What went wrong?", url: /21_debugging_playbook }
+    - { n: 22, title: "Forty good questions", url: /22_questions_worth_pondering }
+    - { n: 23, title: "Where to row from here", url: /23_where_next }
+- part: "Appendices"
+  line: 0
+  pages:
+    - { n: B, title: "Every formula, checked", url: /appendix_b_math }
+    - { n: C, title: "Forty-four tricks in one table", url: /appendix_c_technique_index }
+    - { n: D, title: "What each chip can do", url: /appendix_d_hardware_matrix }
+    - { n: F, title: "Sixty questions to test yourself", url: /appendix_f_question_bank }
+- part: "At the back"
+  line: 0
+  pages:
+    - { title: "Every vector machine since 1976", url: /atlas }
+    - { title: "The lab bench", url: /labs }
+    - { title: "Glossary", url: /appendix_a_glossary }
+    - { title: "A reading list", url: /appendix_e_bibliography }
+    - { title: "Sources & further reading", url: /sources }
