@@ -150,8 +150,8 @@ Between "it is above the ridge" and "it reached $V\times$" sit the costs this bo
 <p>Early AVX-512 server parts (Skylake-SP) lowered core frequency under sustained 512-bit work, which
 could make AVX-512 code slower than AVX2 for light vector use mixed with scalar code. Measurements on
 Sapphire and Emerald Rapids report much smaller effects; Phoronix measured a peak of 2.95 GHz with
-AVX-512 versus 3.01 GHz without on an Emerald Rapids Xeon. Our own register-only test reached the full
-16/8 = 1.80× of AVX-512 over AVX2 (185.8 vs 103.1 GFLOP/s). Measure on your part; do not assume either way.</p>
+AVX-512 versus 3.01 GHz without on an Emerald Rapids Xeon. Our own register-only test reached 1.80×
+of the ideal 16/8 = 2× of AVX-512 over AVX2 (185.8 vs 103.1 GFLOP/s). Measure on your part; do not assume either way.</p>
 </div>
 
 ## Latency-bound: under the roof for a different reason
