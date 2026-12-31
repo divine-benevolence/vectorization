@@ -61,6 +61,8 @@ lanes; the same register holding int8 has 64.
 
 <div class="lab" data-lab="cut"></div>
 
+<details class="walk" id="walk-simd" data-walk="sys/simd"><summary>A loop with an if, four lanes at a time</summary></details>
+
 ## The eight families of vector instructions
 
 ### 1. Lane-wise (vertical) arithmetic

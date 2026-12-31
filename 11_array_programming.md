@@ -131,6 +131,8 @@ If the answer is bigger than your L2 cache, look for a formulation that reduces 
 or process blocks of n at a time.</p>
 </div>
 
+<details class="walk" id="walk-strides" data-walk="sys/strides"><summary>Strides and broadcasting: a tensor is a list and a rule</summary></details>
+
 ## `einsum`: the shape strip as code
 
 `einsum` names every axis with a letter. Letters that appear in the output are kept; letters that appear

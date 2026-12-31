@@ -73,6 +73,8 @@ When the two sides are expensive, for example a cheap common path and a costly r
 can be a loss: every vector pays for the rare path. The lab below shows that the fix is often to
 *skip* a side when no lane in the chunk needs it, which only pays if lanes that need it are clustered.
 
+<details class="walk" id="walk-simd" data-walk="sys/simd"><summary>A loop with an if, four lanes at a time</summary></details>
+
 ## Why the compiler may refuse: speculation must be safe
 
 Computing the "else" value in a lane that took the "if" side is **speculation**. It is legal only if

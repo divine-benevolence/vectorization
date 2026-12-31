@@ -56,6 +56,8 @@ All three reduce along the hidden or vocabulary axis and then apply a map along 
 Vectorizing them means **two-level reductions**: per-lane partial results across the row (vertical,
 cheap), then one horizontal reduction (Chapter 3), then the map.
 
+<details class="walk" id="walk-norm" data-walk="lm/norm"><summary>LayerNorm, RMSNorm and BatchNorm: over which numbers is the mean taken?</summary></details>
+
 ### Softmax: three passes, then two, then zero
 
 The textbook stable softmax reads the row three times:
@@ -134,6 +136,8 @@ blocking and packing are the remaining distance, and on this core AMX raises the
 
 <div class="lab" data-lab="block"></div>
 
+<details class="walk" id="walk-gemm" data-walk="sys/gemm"><summary>Tiled matrix product: finish a block while it is in the cache</summary></details>
+
 ## Attention: FlashAttention as five techniques
 
 Standard attention computes $S = QK^\top$ (a $T \times T$ matrix per head), writes it to memory,
@@ -160,6 +164,8 @@ batching many sequences so that the *weights*, at least, are shared (Chapter 19)
 the cache in fixed-size blocks and gathers them by a block table, a **gather** whose rows are long and
 contiguous, which is the friendly case from Chapter 7.
 
+<details class="walk" id="walk-attention" data-walk="lm/attention"><summary>Scaled dot-product attention with a causal mask</summary></details>
+
 ## Quantized dot products
 
 | Kernel | Vector trick | Where it bites |
@@ -176,6 +182,10 @@ Subtract $128 \cdot (2 + 1) = 384$: $383 - 384 = -1$. ✓
 The [quantization book](https://divine-benevolence.github.io/quantization) in this knowledge base covers formats
 and accuracy; this chapter's point is that every quantized kernel is first a vectorization problem of
 unpacking, widening and dot-product-accumulating.
+
+<details class="walk" id="walk-vnni" data-walk="sys/vnni"><summary>One int8 dot-product instruction, from the inside</summary></details>
+
+<details class="walk" id="walk-intconv" data-walk="calib/intconv"><summary>PTQ end to end: one convolution executed with integers only</summary></details>
 
 ## Convolution, embeddings and sampling
 
@@ -194,6 +204,8 @@ usually solved by sorting indices and segment-reducing.
 The **Gumbel-max trick** turns sampling into an argmax: $\arg\max_i (\log p_i + g_i)$ with
 $g_i \sim \text{Gumbel}(0, 1)$ samples from $p$. That is a map plus a reduction, both docile, with no
 sort and no scan.
+
+<details class="walk" id="walk-winograd" data-walk="net/winograd"><summary>Winograd: fewer multiplications for a 3-tap filter</summary></details>
 
 ## A fused-kernel checklist
 

@@ -86,6 +86,8 @@ lengths.
 
 <div class="lab" data-lab="riders"></div>
 
+<details class="walk" id="walk-contbatch" data-walk="sys/contbatch"><summary>Continuous batching: a seat is free, the next one gets in</summary></details>
+
 ## Training: padding, bucketing and packing
 
 For variable-length training data, the padding efficiency of a batch is
@@ -129,6 +131,8 @@ verify them. That single forward pass is a small GEMM with $k$ rows instead of $
 raises the intensity of the large model's weight reads by about $k$ for the accepted tokens. It is
 vectorization along the time axis, made legal by verification: the draft may be wrong, so the output
 distribution is preserved only because rejected tokens are resampled.
+
+<details class="walk" id="walk-specdec" data-walk="net/specdec"><summary>Speculative decoding: guess with a small model, check with the large one</summary></details>
 
 ## The latency price
 

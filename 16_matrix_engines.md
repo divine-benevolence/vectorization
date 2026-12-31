@@ -86,6 +86,8 @@ one instruction, and it is the tile box of Chapter 4 at the scale of hardware.
 
 <div class="lab" data-lab="square"></div>
 
+<details class="walk" id="walk-gemm" data-walk="sys/gemm"><summary>Tiled matrix product: finish a block while it is in the cache</summary></details>
+
 ## Systolic arrays
 
 H. T. Kung's 1982 paper *Why Systolic Architectures?* gave the design its name: data pulses through a

@@ -131,6 +131,8 @@ channel dimension, the one the implicit GEMM reduces over, contiguous. In PyTorc
 `model.to(memory_format=torch.channels_last)` changes the strides without changing the shape. That is
 exactly a layout change, invisible to the model code. Check it with `x.stride()` (Chapter 4).
 
+<details class="walk" id="walk-layout" data-walk="net/layout"><summary>Layout transforms: put together what is used together</summary></details>
+
 ### Loop order is layout seen from the other side
 
 For row-major matrices, the matrix multiply loop order decides whether the inner loop walks a row
